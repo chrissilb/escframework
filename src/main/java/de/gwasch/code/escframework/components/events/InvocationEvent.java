@@ -65,29 +65,45 @@ public class InvocationEvent extends AbstractEvent {
 		return clone;
 	}
 
+	/**
+	 * Returns the source of the event wrapped in a {@link ProxyWrapper}.
+	 */
 	public ProxyWrapper getSource() {
 		return (ProxyWrapper) super.getSource();
 	}
 
+	/**
+	 * Sets the source of the event. The source must be a dynamic proxy.
+	 */
 	public void setSource(Object source) {
 		super.setSource(new ProxyWrapper((Proxy) source));
 	}
 
+	/**
+	 * Returns the description of the method to invoke.
+	 * 
+	 * @return the description of the method to invoke
+	 */
 	public MetaMethod getMethod() {
 		return method;
 	}
 
-	public void setMethod(MetaMethod method) {
-		this.method = method;
-	}
+//	public void setMethod(MetaMethod method) {
+//		this.method = method;
+//	}
 
+	/**
+	 * Returns the method arguments.
+	 * 
+	 * @return the method arguments
+	 */
 	public Object[] getArgs() {
 		return args;
 	}
 
-	public void setArgs(Object[] args) {
-		this.args = args;
-	}
+//	public void setArgs(Object[] args) {
+//		this.args = args;
+//	}
 
 	public boolean equals(Object obj) {
 		if (!(obj instanceof InvocationEvent)) {
@@ -107,6 +123,10 @@ public class InvocationEvent extends AbstractEvent {
 		return Objects.hash(method, getSource());
 	}
 
+	/**
+	 * Returns the inherited hash code.
+	 * @return the inherited hash code
+	 */
 	public int objectHashCode() {
 		return super.hashCode();
 	}

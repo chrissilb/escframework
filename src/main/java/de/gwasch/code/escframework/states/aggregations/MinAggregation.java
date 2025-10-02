@@ -9,6 +9,9 @@ import java.util.Collections;
  */
 public class MinAggregation<T extends Comparable<T>> extends ComparableAggregation<T> {
 
+	/**
+	 * Constructs a {@code MinAggregation}.
+	 */
 	public MinAggregation() {
 	}
 

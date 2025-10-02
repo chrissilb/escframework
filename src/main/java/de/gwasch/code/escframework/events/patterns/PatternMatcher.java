@@ -18,13 +18,18 @@ import de.gwasch.code.escframework.events.processors.Processor;
 /**
  * A {@code PatternMatcher} registers for events at a {@link Dispatcher}. It is
  * parameterized by a set of rules. Every {@link Rule} interprets incoming
- * events and pushes new events into the processor network according to its
- * algorithm.
+ * events and pushes outgoing "action" events into the processor network
+ * according to its algorithm.
  * <p>
- * Incoming events are trigger events and control events. Trigger events might
- * be buffered in a {@link Range}. Its evaluation leads to outgoing events,
- * called action events. Control events are meant to influence the
- * {@link RuleMode} of a{@code Rule}.
+ * Incoming events are:
+ * <ul>
+ * <li>trigger events</li>
+ * <li>control events (activate/deactivate, suspend/resume)</li>
+ * <li>action finish events</li>
+ * </ul>
+ * Trigger events might be buffered in a {@link Range} to evaluate them. Control
+ * events are meant to influence the {@link RuleMode}. Action finish events
+ * indicate that triggered actions are finished.
  * <p>
  * Incoming events can be distributed to several {@code Rules}. A
  * {@code PatternMatcher} distributes incoming events in the order of a sequence
@@ -70,7 +75,7 @@ public class PatternMatcher {
 
 			boolean consumed = false;
 			Throwable throwable = null;
-			
+
 			try {
 				if (event instanceof TriggerIntervalEvent) {
 					consumed = true;
@@ -85,48 +90,48 @@ public class PatternMatcher {
 					rule.setLastEvent(actionIntervalEvent);
 					rule.onActionIntervalEvent();
 				} else {
-					int controlEventIndex;
-
-					for (controlEventIndex = 0; controlEventIndex < eventControlTypes.size(); controlEventIndex++) {
-						EventControlType cet = eventControlTypes.get(controlEventIndex);
+					for (EventControlType cet : eventControlTypes) {
 						for (EventControl ce : cet.getEventControls()) {
 							consumed |= ce.onEvent(event);
 						}
 					}
+
+//					int controlEventIndex;
+//
+//					for (controlEventIndex = 0; controlEventIndex < eventControlTypes.size(); controlEventIndex++) {
+//						EventControlType cet = eventControlTypes.get(controlEventIndex);
+//						for (EventControl ce : cet.getEventControls()) {
+//							consumed |= ce.onEvent(event);
+//						}
+//					}
 				}
 
-//				return !consume;
 			} catch (Throwable t) {
-//				throw new RuntimeException(e);
 				throwable = t;
 			}
-			
-//			if (consumed && event instanceof InvocationEvent) {
-//				System.out.println("hier");
-//			}
-			
-//			return !consumed;
+
 			return postEventHandler.onProcess(PatternMatcher.this, event, consumed, null, throwable);
 		}
 	}
-	
+
 	private class DefaultPostEventHandler implements PostEventListener {
-		
-		public boolean onProcess(Object source, Event event, boolean consumed, Object returnValue, Throwable throwable) {
+
+		public boolean onProcess(Object source, Event event, boolean consumed, Object returnValue,
+				Throwable throwable) {
 			if (throwable != null) {
 				throw new RuntimeException(throwable);
 			}
 			return !consumed;
 		}
 	}
-	
+
 	private class DefaultActionnManager implements ActionManager {
 
 		public Object invoke(Object service, Event event) {
 			processor.process(event);
 			return null;
 		}
-		
+
 	}
 
 	// Current restrictions:
@@ -136,21 +141,27 @@ public class PatternMatcher {
 	private Dispatcher<Event> dispatcher;
 	private Processor<Event> processor;
 	private EventHandler eventHandler;
-	
+
 	private PostEventListener postEventHandler;
 	private ActionManager actionManager;
-	
+
 	private List<Rule> rules;
 	private List<EventControlType> eventControlTypes;
 
 	private Map<Event, Set<Rule>> actionFinishEventRulesMap;
 
+	/**
+	 * Creates a {@code PatternMatcher}.
+	 * 
+	 * @param dispatcher dispatcher to register/unregister incoming events
+	 * @param processor  processor for outgoing events
+	 */
 	public PatternMatcher(Dispatcher<Event> dispatcher, Processor<Event> processor) {
 		this.dispatcher = dispatcher;
 		this.processor = processor;
 		eventHandler = new EventHandler();
 		postEventHandler = new DefaultPostEventHandler();
-		actionManager = new DefaultActionnManager(); 
+		actionManager = new DefaultActionnManager();
 
 		rules = new ArrayList<>();
 		actionFinishEventRulesMap = new HashMap<>();
@@ -167,22 +178,27 @@ public class PatternMatcher {
 		addEventControlType(new EventControlType("resume"));
 	}
 
-	public Dispatcher<Event> getDispatcher() {
-		return dispatcher;
-	}
+//	public Dispatcher<Event> getDispatcher() {
+//		return dispatcher;
+//	}
 
+	/**
+	 * Returns the processor for outgoing events.
+	 * 
+	 * @return the processor for outgoing events.
+	 */
 	public Processor<Event> getProcessor() {
 		return processor;
 	}
-	
+
 	public void setPostEventListener(PostEventListener listener) {
 		postEventHandler = listener;
 	}
-	
+
 	public ActionManager getActionManager() {
-		return actionManager;	
+		return actionManager;
 	}
-	
+
 	public void setActionManager(ActionManager actionManager) {
 		this.actionManager = actionManager;
 	}
@@ -195,12 +211,12 @@ public class PatternMatcher {
 		}
 
 		rules.add(rule);
-		
+
 		for (EventControl ce : rule.getEventControls()) {
 			getEventControlType(ce.getTypeName()).addEventControl(ce);
 		}
 
-		rule.setPatternMatcher(this);		
+		rule.setPatternMatcher(this);
 	}
 
 	public void removeRule(Rule rule) {

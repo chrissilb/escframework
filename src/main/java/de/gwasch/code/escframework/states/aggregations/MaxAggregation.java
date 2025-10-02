@@ -10,6 +10,9 @@ import java.util.Collections;
 
 public class MaxAggregation<T extends Comparable<T>> extends ComparableAggregation<T> {
 
+	/**
+	 * Constructs a {@code MaxAggregation}.
+	 */
 	public MaxAggregation() {
 	}
 

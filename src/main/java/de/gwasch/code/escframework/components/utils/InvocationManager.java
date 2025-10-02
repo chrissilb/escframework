@@ -22,13 +22,13 @@ public class InvocationManager implements ActionManager {
 		this.out = out;
 	}
 
-	public EventInputStream<ReturnEvent> getIn() {
-		return in;
-	}
-	
-	public EventOutputStream<InvocationEvent> getOut() {
-		return out;
-	}
+//	public EventInputStream<ReturnEvent> getIn() {
+//		return in;
+//	}
+//	
+//	public EventOutputStream<InvocationEvent> getOut() {
+//		return out;
+//	}
 	
 	public Object invoke(Object service, Event event) {
 		return invoke(service, event, false);

@@ -321,9 +321,8 @@ public class Skeleton {
 							invocation = new MethodInvocation(event, expansion); 
 						}
 						else {
-							NullExpansionException e = new NullExpansionException("Expansion '" + expField + "' is null.");
+							NullExpansionException e = new NullExpansionException(expField);
 							throw e;
-//							invocation.throwable = e;
 						}
 						
 						break;

@@ -1,23 +1,25 @@
 package de.gwasch.code.escframework.components.exceptions;
 
-
+/**
+ * {@code InvalidTypeException} is thrown in case of an invalid component type.
+ */
 public class InvalidTypeException extends RuntimeException {
 
 	private static final long serialVersionUID = 1L;
 	
+	/**
+	 * Creates an {@code InvalidTypeException}.
+	 * @param typeName the type name
+	 */
 	public InvalidTypeException(String typeName) {
-		this(typeName, null);
+		super("Type '" + typeName + "' invalid.");
 	}
 	
-	private InvalidTypeException(String typeName, Throwable cause) {
-		super("Type '" + typeName + "' invalid.", cause);
-	}
-	
+	/**
+	 * Creates an {@code InvalidTypeException}.
+	 * @param type the type
+	 */
 	public InvalidTypeException(Class<?> type) {
-		this(type.getName(), null);
+		this(type.getName());
 	}
-	
-//	public InvalidTypeException(Class<?> type, Throwable cause) {
-//		this(type.getName(), cause);
-//	}
 }

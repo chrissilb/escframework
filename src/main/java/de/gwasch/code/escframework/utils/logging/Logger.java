@@ -9,6 +9,12 @@ import de.gwasch.code.escframework.events.processors.Processor;
  */
 public class Logger {
 
+	private Logger() {	
+	}
+	
+	/**
+	 * The log filters.
+	 */
 	public static Filters filters;
 
 	static {

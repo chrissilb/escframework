@@ -3,29 +3,43 @@ package de.gwasch.code.escframework.components.utils;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 
+/**
+ * Wrappes a {@link Method}. It provides multiple-dispatch.
+ */
 public class MetaMethod {
 
 	private Method method;
 
-		
+	/**
+	 * Constructs a {@code MetaMethod}
+	 * @param method the method which becomes wrapped
+	 */
 	public MetaMethod(Method method) {
 		assert method != null;
 				
 		this.method = method;
 	}
 	
+	/**
+	 * Returns the method name.
+	 * @return the method name
+	 */
 	public String getName() {
 		return method.getName();
 	}
 	
-//	public boolean isOneway() {
-//		return method.getReturnType() == void.class;
-//	}
-	
+	/**
+	 * Returns the number of method parameters.
+	 * @return the number of method parameters
+	 */
 	public int getParameterCount() {
 		return method.getParameterCount();
 	}
 	
+	/**
+	 * Returns the {@code Method}.
+	 * @return the method
+	 */
 	public Method getMethod() {
 		return method;
 	}
@@ -85,6 +99,7 @@ public class MetaMethod {
 //		
 //		return method;
 //	}	
+	
 	
 	public Method getDeclaredMethod(Class<?> cls, Object[] args) {
 	

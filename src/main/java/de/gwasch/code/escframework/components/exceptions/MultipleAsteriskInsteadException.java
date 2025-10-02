@@ -2,24 +2,22 @@ package de.gwasch.code.escframework.components.exceptions;
 
 import de.gwasch.code.escframework.components.utils.AsteriskType;
 
+/**
+ * A {@code MultipleAsteriskInsteadException} indicates that more than one
+ * asterisk method with asterisk type INSTEAD_ALL or INSTEAD_ELSE is declared.
+ * 
+ * @see AsteriskType
+ */
 public class MultipleAsteriskInsteadException extends RuntimeException {
 
 	private static final long serialVersionUID = 1L;
-	
-	public MultipleAsteriskInsteadException(String typeName) {
-		this(typeName, null);
-	}
-	
-	public MultipleAsteriskInsteadException(String typeName, Throwable cause) {
-		super("Multiple asterisk instead methods ('type' equals " + AsteriskType.INSTEAD_ALL + " or " 
-				+ AsteriskType.INSTEAD_ELSE + ") not allowed in class '" + typeName + "'.", cause);
-	}
-	
+
+	/**
+	 * Creates an instance.
+	 * @param type the class which includes multiple asterisk instead methods
+	 */
 	public MultipleAsteriskInsteadException(Class<?> type) {
-		this(type.getName(), null);
-	}
-	
-	public MultipleAsteriskInsteadException(Class<?> type, Throwable cause) {
-		this(type.getName(), cause);
+		super("Multiple asterisk instead methods ('type' equals " + AsteriskType.INSTEAD_ALL + " or "
+				+ AsteriskType.INSTEAD_ELSE + ") not allowed in class '" + type.getName() + "'.");
 	}
 }

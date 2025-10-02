@@ -44,25 +44,37 @@ import de.gwasch.code.escframework.events.processors.Processor;
  */
 public class PNBuilder<E extends Event> {
 
-	private String name;
+	private String processorDefaultName;
 	private Processor<E> top;
 	private Processor<E> bottom;
-			
-	public PNBuilder() {
-		this("");
-	}
-
-	public PNBuilder(String name) {
-		this.name = name;
+	
+	/**
+	 * Creates a {@code PNBuilder}.
+	 * @param processorDefaultName the default name of added processors
+	 */
+	public PNBuilder(String processorDefaultName) {
+		this.processorDefaultName = processorDefaultName;
 		
 		top = null;
 		bottom = null;
 	}
 	
+	/**
+	 * Creates a {@code PNBuilder}.
+	 */
+	public PNBuilder() {
+		this("");
+	}
+
+	/**
+	 * Adds a processor to the end of the processor network.
+	 * @param processor the new processor
+	 * @return {@code this}
+	 */
 	public PNBuilder<E> add(Processor<E> processor) {
 				
 		if (processor.getName().length() == 0) {
-			processor.setName(name);
+			processor.setName(processorDefaultName);
 		}
 		
 		if (top == null) {
@@ -77,12 +89,22 @@ public class PNBuilder<E extends Event> {
 		return this;
 	}
 	
+	/**
+	 * Adds a processor after a certain processor.
+	 * @param predecessor the predecessor of the new processor
+	 * @param processor the new processor
+	 * @return {@code this}
+	 */
 	public PNBuilder<E> add(Processor<E> predecessor, Processor<E> processor) {
 		bottom = predecessor;
 		add(processor);
 		return this;
 	}
 	
+	/**
+	 * Returns the first processor added to the builder.
+	 * @return the first processor added to the builder
+	 */
 	public Processor<E> top() {
 		return top;
 	}

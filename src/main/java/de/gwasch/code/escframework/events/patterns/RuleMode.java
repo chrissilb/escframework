@@ -6,7 +6,7 @@ import de.gwasch.code.escframework.events.events.Event;
  * {@code RuleMode} defines the mode of a {@link Rule}. Those modes reflect
  * states of a state-machine a {@code Rule} implements. The modes are a
  * consequence of the interface of {@link Event} and the procedural environment
- * of a pattern matcher. The first one justifies {@link #ACTIVE},
+ * of a pattern matcher. The former one justifies {@link #ACTIVE},
  * {@link #SUSPENDED} and {@link #INACTIVE}. The latter one means that actions
  * which are the output of a pattern matcher can lead into method invocations
  * which take time for there execution. During this time a {@code Rule} might
@@ -22,8 +22,8 @@ public enum RuleMode {
 	ACTIVE,
 
 	/**
-	 * Rule processing is active and processing of a sent action is ongoing. 
-	 * In this mode incoming trigger events might be ignored.
+	 * Rule processing is active and processing of a sent action is ongoing. In this
+	 * mode incoming trigger events might be ignored.
 	 */
 	PROCESSING_ACTION,
 

@@ -56,7 +56,6 @@ public class GeneralRule extends Rule {
 		
 		assert getRuleMode() == RuleMode.INACTIVE;
 		assert getActionCount() == 0;				
-		
 		assert getActionEventState() != null;
 
 		setRuleMode(RuleMode.ACTIVE);
@@ -108,11 +107,7 @@ public class GeneralRule extends Rule {
 
 	
 	public void onTriggerEvent() {
-		
-//		if (getRuleMode() != RuleMode.ACTIVE) {
-//			System.out.println("GeneralRule.onTriggerEvent()");
-//		}
-				
+			
 		assert getRuleMode() == RuleMode.ACTIVE;
 
 		if (tec.getRange() != null) {
@@ -144,9 +139,6 @@ public class GeneralRule extends Rule {
 		
 	public void onTriggerIntervalEvent() {
 				
-		if (getRuleMode() != RuleMode.ACTIVE) {
-			System.out.println("GeneralRule: hier");
-		}
 		assert getRuleMode() == RuleMode.ACTIVE;
 		
 		setTriggerIntervalEvent(null);
@@ -253,7 +245,6 @@ public class GeneralRule extends Rule {
 			onTriggerEvent();
 		}
 	}
-	
 	
 	public void onSuspendEvent() {
 		setRuleMode(RuleMode.SUSPENDED);

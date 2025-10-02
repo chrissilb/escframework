@@ -24,10 +24,10 @@ public class TriggerIntervalEvent extends AbstractEvent {
 	private Rule rule;
 	
 	/**
-	 * Constructs the {@code TriggerIntervalEvent} based a {@link Rule}. It sets its {@code pushTime}.
+	 * Constructs the {@code TriggerIntervalEvent} based on a {@link Rule}. It sets its {@code pushTime}.
 	 * The {@code pushTime} is set to {@code offset} + {@code interval}. The {@code offset} is the
 	 * {@code pushTime} of the {@code offsetEvent} if not {@code null} or the current time.
-	 * The {@code interval} is {@link Rule#getTriggerInterval()} adjust by a random number and
+	 * The {@code interval} is {@link Rule#getTriggerInterval()} adjusted by a random number and
 	 * {@link Rule#getMaxTriggerDeviationFactor()}.
 	 *  
 	 * @param rule the {@code Rule}
@@ -53,10 +53,18 @@ public class TriggerIntervalEvent extends AbstractEvent {
 		}
 	}
 	
+	/**
+	 * 
+	 * @param rule the {@code Rule}
+	 */
 	public TriggerIntervalEvent(Rule rule) {
 		this(rule, null);
 	}
 	
+	/**
+	 * Returns the assigned {@code Rule}.
+	 * @return the assigned {@code Rule}
+	 */
 	public Rule getRule() {
 		return rule;
 	}

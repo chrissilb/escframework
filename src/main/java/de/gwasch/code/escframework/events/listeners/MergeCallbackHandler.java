@@ -38,7 +38,7 @@ public class MergeCallbackHandler<E extends Event> implements CallbackListener<E
 		this.success |= success;
 		
 		if (nrRemainingCallbacks == 0) {
-			Processor.callbackGeneric(callbackEvent, this.success, null);
+			Processor.callbackGeneric(callbackEvent, this.success);
 		}
 	}
 

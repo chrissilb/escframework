@@ -28,17 +28,16 @@ import de.gwasch.code.escframework.events.listeners.ProcessListener;
  * <li>Forward events to the next processor(s)</li>
  * <li>Handle callback events</li>
  * </ul>
- * It distinguishes between the following event types:
+ * It distinguishes between "normal" events processed by the processor network
+ * and control events. These five control event types are supported by the
+ * framework:
  * <ul>
- * <li>Process events which are the "actual" events processed by the processor
- * network</li>
  * <li>Activate events</li>
  * <li>Deactivate events</li>
  * <li>Suspend events</li>
  * <li>Resume events</li>
  * <li>Cancel events</li>
  * </ul>
- * This structure follows the {@link Event} interface.
  * 
  * @param <E> the event type considered by the {@code Processor}
  */
@@ -70,6 +69,11 @@ public abstract class Processor<E extends Event> implements Iterable<Processor<E
 	private Map<Class<? extends Event>, List<ProcessListener<Event>>> successorsMap;
 	private Map<Class<? extends Event>, ProcessListener<Event>> handlerMap;
 
+	/**
+	 * Creates a {@code Processor}.
+	 * 
+	 * @param name its name
+	 */
 	public Processor(String name) {
 
 		id = currentId++;
@@ -82,22 +86,38 @@ public abstract class Processor<E extends Event> implements Iterable<Processor<E
 		handlerMap = new HashMap<>();
 	}
 
+	/**
+	 * Returns the unique processor ID.
+	 * 
+	 * @return the unique processor ID.
+	 */
 	public int getId() {
 		return id;
 	}
 
-	public void setId(int id) {
-		this.id = id;
-	}
-
+	/**
+	 * Returns the processor's name.
+	 * 
+	 * @return the name
+	 */
 	public String getName() {
 		return name;
 	}
 
+	/**
+	 * Sets the processor's name
+	 * 
+	 * @param name the name
+	 */
 	public void setName(String name) {
 		this.name = name;
 	}
 
+	/**
+	 * Adds a successive processor
+	 * 
+	 * @param successor a successor
+	 */
 	public final void addSuccessor(Processor<E> successor) {
 		successors.add(successor);
 		successor.predecessor = this;
@@ -125,13 +145,13 @@ public abstract class Processor<E extends Event> implements Iterable<Processor<E
 		handlers.add((ProcessListener<Event>) handler);
 	}
 
-	public final <F extends Event> ProcessListener<Event> getListener(Class<F> eventClass) {
+	protected final <F extends Event> boolean hasListener(Class<F> eventClass) {
 		ProcessListener<Event> listener = (ProcessListener<Event>) handlerMap.get(eventClass);
-		return listener;
+		return listener != null;
 	}
 
 	// todo, uninstall geht noch nicht
-	public final <F extends Event> void installListener(Class<F> eventClass,
+	protected final <F extends Event> void installListener(Class<F> eventClass,
 			ProcessListener<? super F> processListener) {
 
 		handlerMap.put(eventClass, (ProcessListener<Event>) processListener);
@@ -189,11 +209,11 @@ public abstract class Processor<E extends Event> implements Iterable<Processor<E
 		}
 	}
 
-	public final int getSuccessorCount() {
+	protected final int getSuccessorCount() {
 		return successors.size();
 	}
 
-	public final <F extends Event> void processGeneric(Class<F> eventClass, F event,
+	protected final <F extends Event> void processGeneric(Class<F> eventClass, F event,
 			CallbackListener<? super F> callbackListener) {
 
 		if (callbackListener != null) {
@@ -208,19 +228,19 @@ public abstract class Processor<E extends Event> implements Iterable<Processor<E
 		}
 	}
 
-	public final <F extends Event> void processGeneric(F event, CallbackListener<? super F> callbackListener) {
+	protected final <F extends Event> void processGeneric(F event, CallbackListener<? super F> callbackListener) {
 		processGeneric((Class<F>) event.getClass(), event, callbackListener);
 	}
 
-	public final <F extends Event> void processGeneric(Class<F> eventClass, F event) {
+	protected final <F extends Event> void processGeneric(Class<F> eventClass, F event) {
 		processGeneric(eventClass, event, null);
 	}
 
-	public final <F extends Event> void processGeneric(F event) {
+	protected final <F extends Event> void processGeneric(F event) {
 		processGeneric((Class<F>) event.getClass(), event, null);
 	}
 
-	public final <F extends Event> void forwardGeneric(int successorIndex, Class<F> eventClass, F event,
+	protected final <F extends Event> void forwardGeneric(int successorIndex, Class<F> eventClass, F event,
 			CallbackListener<? super F> callbackListener) {
 
 		if (callbackListener != null) {
@@ -239,21 +259,7 @@ public abstract class Processor<E extends Event> implements Iterable<Processor<E
 		}
 	}
 
-	public final <F extends Event> void forwardGeneric(int successorIndex, F event,
-			CallbackListener<? super F> callbackListener) {
-		forwardGeneric(successorIndex, (Class<F>) event.getClass(), event, callbackListener);
-	}
-
-	public final <F extends Event> void forwardGeneric(int successorIndex, Class<F> eventClass, F event) {
-		forwardGeneric(successorIndex, eventClass, event, null);
-
-	}
-
-	public final <F extends Event> void forwardGeneric(int successorIndex, F event) {
-		forwardGeneric(successorIndex, (Class<F>) event.getClass(), event, null);
-	}
-
-	public final <F extends Event> void forwardGeneric(Class<F> eventClass, F event,
+	protected final <F extends Event> void forwardGeneric(Class<F> eventClass, F event,
 			CallbackListener<? super F> callbackListener) {
 
 		if (successors.size() > 1) {
@@ -263,24 +269,32 @@ public abstract class Processor<E extends Event> implements Iterable<Processor<E
 		}
 	}
 
-	public final <F extends Event> void forwardGeneric(F event, CallbackListener<? super F> callbackListener) {
+	protected final <F extends Event> void forwardGeneric(int successorIndex, F event,
+			CallbackListener<? super F> callbackListener) {
+		forwardGeneric(successorIndex, (Class<F>) event.getClass(), event, callbackListener);
+	}
+
+	protected final <F extends Event> void forwardGeneric(int successorIndex, Class<F> eventClass, F event) {
+		forwardGeneric(successorIndex, eventClass, event, null);
+	}
+
+	protected final <F extends Event> void forwardGeneric(int successorIndex, F event) {
+		forwardGeneric(successorIndex, (Class<F>) event.getClass(), event, null);
+	}
+
+	protected final <F extends Event> void forwardGeneric(F event, CallbackListener<? super F> callbackListener) {
 		forwardGeneric((Class<F>) event.getClass(), event, callbackListener);
 	}
 
-	public final <F extends Event> void forwardGeneric(Class<F> eventClass, F event) {
-
+	protected final <F extends Event> void forwardGeneric(Class<F> eventClass, F event) {
 		forwardGeneric(eventClass, event, null);
 	}
 
-	public final <F extends Event> void forwardGeneric(F event) {
+	protected final <F extends Event> void forwardGeneric(F event) {
 		forwardGeneric((Class<F>) event.getClass(), event, null);
 	}
 
-	public final static <F extends Event> void callbackGeneric(F event, boolean success) {
-		callbackGeneric(event, success, null);
-	}
-
-	public final static <F extends Event> void callbackGeneric(F event, boolean success, PushAction context) {
+	protected final static <F extends Event> void callbackGeneric(F event, boolean success, PushAction context) {
 
 		if (!event.hasCallback()) {
 			return;
@@ -297,241 +311,560 @@ public abstract class Processor<E extends Event> implements Iterable<Processor<E
 		}
 	}
 
+	public final static <F extends Event> void callbackGeneric(F event, boolean success) {
+		callbackGeneric(event, success, null);
+	}
+
+	/**
+	 * Processes normal (non-control) events.
+	 * 
+	 * @param event            the event
+	 * @param callbackListener a callback listener
+	 */
 	public final void process(E event, CallbackListener<? super E> callbackListener) {
 		processGeneric(null, event, callbackListener);
 	}
 
+	/**
+	 * Processes normal (non-control) events.
+	 * 
+	 * @param event the event
+	 */
 	public final void process(E event) {
 		processGeneric(null, event);
 	}
 
+	/**
+	 * Activates the processor network.
+	 * 
+	 * @param event            an activate event
+	 * @param callbackListener a callback listener
+	 */
 	public final void activate(ActivateEvent event, CallbackListener<ActivateEvent> callbackListener) {
 		processGeneric(event, callbackListener);
 	}
 
+	/**
+	 * Activates the processor network.
+	 * 
+	 * @param event an activate event
+	 */
 	public final void activate(ActivateEvent event) {
 		processGeneric(event);
 	}
 
+	/**
+	 * Activates the processor network. Uses a default activate event.
+	 * 
+	 * @param callbackListener a callback listener
+	 */
 	public final void activate(CallbackListener<ActivateEvent> callbackListener) {
 		processGeneric(new ActivateEvent(), callbackListener);
 	}
 
+	/**
+	 * Activates the processor network. Uses a default activate event.
+	 */
 	public final void activate() {
 		processGeneric(new ActivateEvent());
 	}
 
+	/**
+	 * Deactivates the processor network.
+	 * 
+	 * @param event            a deactivate event
+	 * @param callbackListener a callback listener
+	 */
 	public final void deactivate(DeactivateEvent event, CallbackListener<DeactivateEvent> callbackListener) {
 		processGeneric(event, callbackListener);
 	}
 
+	/**
+	 * Deactivates the processor network.
+	 * 
+	 * @param event a deactivate event
+	 */
 	public final void deactivate(DeactivateEvent event) {
 		processGeneric(event);
 	}
 
+	/**
+	 * Deactivates the processor network. Uses a default deactivate event.
+	 * 
+	 * @param callbackListener a callback listener
+	 */
 	public final void deactivate(CallbackListener<DeactivateEvent> callbackListener) {
 		processGeneric(new DeactivateEvent(), callbackListener);
 	}
 
+	/**
+	 * Deactivates the processor network. Uses a default deactivate event.
+	 */
 	public final void deactivate() {
 		processGeneric(new DeactivateEvent());
 	}
 
+	/**
+	 * Suspends the processor network.
+	 * 
+	 * @param event            a suspend event
+	 * @param callbackListener a callback listener
+	 */
 	public final void suspend(SuspendEvent event, CallbackListener<SuspendEvent> callbackListener) {
 		processGeneric(event, callbackListener);
 	}
 
+	/**
+	 * Suspends the processor network.
+	 * 
+	 * @param event a suspend event
+	 */
 	public final void suspend(SuspendEvent event) {
 		processGeneric(event);
 	}
 
+	/**
+	 * Suspends the processor network. Uses a default suspend event.
+	 * 
+	 * @param callbackListener a callback listener
+	 */
 	public final void suspend(CallbackListener<SuspendEvent> callbackListener) {
 		processGeneric(new SuspendEvent(), callbackListener);
 	}
 
+	/**
+	 * Suspends the processor network. Uses a default suspend event.
+	 */
 	public final void suspend() {
 		processGeneric(new SuspendEvent());
 	}
 
+	/**
+	 * Resumes the processor network.
+	 * 
+	 * @param event            a resume event
+	 * @param callbackListener a callback listener
+	 */
 	public final void resume(ResumeEvent event, CallbackListener<ResumeEvent> callbackListener) {
 		processGeneric(event, callbackListener);
 	}
 
+	/**
+	 * Resumes the processor network.
+	 * 
+	 * @param event a resume event
+	 */
 	public final void resume(ResumeEvent event) {
 		processGeneric(event);
 	}
 
+	/**
+	 * Resumes the processor network. Uses a default resume event.
+	 * 
+	 * @param callbackListener a callback listener
+	 */
 	public final void resume(CallbackListener<ResumeEvent> callbackListener) {
 		processGeneric(new ResumeEvent(), callbackListener);
 	}
 
+	/**
+	 * Resumes the processor network. Uses a default resume event.
+	 */
 	public final void resume() {
 		processGeneric(new ResumeEvent());
 	}
 
+	/**
+	 * Cancels the processor network.
+	 * 
+	 * @param event            a cancel event
+	 * @param callbackListener a callback listener
+	 */
 	public final void cancel(CancelEvent event, CallbackListener<CancelEvent> callbackListener) {
 		processGeneric(event, callbackListener);
 	}
 
+	/**
+	 * Cancels the processor network.
+	 * 
+	 * @param event a cancel event
+	 */
 	public final void cancel(CancelEvent event) {
 		processGeneric(event);
 	}
 
+	/**
+	 * Cancels the processor network. Uses a default cancel event.
+	 * 
+	 * @param callbackListener a callback listener
+	 */
 	public final void cancel(CallbackListener<CancelEvent> callbackListener) {
 		processGeneric(new CancelEvent(), callbackListener);
 	}
 
+	/**
+	 * Cancels the processor network. Uses a default cancel event.
+	 */
 	public final void cancel() {
 		processGeneric(new CancelEvent());
 	}
 
+	/**
+	 * Forwards normal (non-control) events.
+	 * 
+	 * @param event            the event
+	 * @param callbackListener a callback listener
+	 */
 	public final void forward(E event, CallbackListener<? super E> callbackListener) {
 		forwardGeneric(null, event, callbackListener);
 	}
 
+	/**
+	 * Forwards normal (non-control) events.
+	 * 
+	 * @param event the event
+	 */
 	public final void forward(E event) {
 		forwardGeneric(null, event);
 	}
 
+	/**
+	 * Forwards normal (non-control) events.
+	 * 
+	 * @param successorIndex   the index of the succeeding processor
+	 * @param event            the event
+	 * @param callbackListener a callback listener
+	 */
 	public final void forward(int successorIndex, E event, CallbackListener<? super E> callbackListener) {
 		forwardGeneric(successorIndex, null, event, callbackListener);
 	}
 
+	/**
+	 * Forwards normal (non-control) events.
+	 * 
+	 * @param successorIndex the index of the succeeding processor
+	 * @param event          the event
+	 */
 	public final void forward(int successorIndex, E event) {
 		forwardGeneric(successorIndex, null, event);
 	}
 
+	/**
+	 * Forwards an activate event to the succeeding processor.
+	 * 
+	 * @param event            the activate event
+	 * @param callbackListener a callback listener
+	 */
 	public final void forwardActivate(ActivateEvent event, CallbackListener<ActivateEvent> callbackListener) {
 		forwardGeneric(event, callbackListener);
 	}
 
+	/**
+	 * Forwards an activate event to the succeeding processor.
+	 * 
+	 * @param event the activate event
+	 */
 	public final void forwardActivate(ActivateEvent event) {
 		forwardGeneric(event);
 	}
 
+	/**
+	 * Forwards an activate event to a certain succeeding processor.
+	 * 
+	 * @param successorIndex   the index of the succeeding processor
+	 * @param event            the activate event
+	 * @param callbackListener a callback listener
+	 */
 	public final void forwardActivate(int successorIndex, ActivateEvent event,
 			CallbackListener<ActivateEvent> callbackListener) {
 		forwardGeneric(successorIndex, event, callbackListener);
 	}
 
+	/**
+	 * Forwards an activate event to a certain succeeding processor.
+	 * 
+	 * @param successorIndex the index of the succeeding processor
+	 * @param event          the activate event
+	 */
 	public final void forwardActivate(int successorIndex, ActivateEvent event) {
 		forwardGeneric(successorIndex, event);
 	}
 
+	/**
+	 * Forwards a deactivate event to the succeeding processor.
+	 * 
+	 * @param event            the deactivate event
+	 * @param callbackListener a callback listener
+	 */
 	public final void forwardDeactivate(DeactivateEvent event, CallbackListener<DeactivateEvent> callbackListener) {
 		forwardGeneric(event, callbackListener);
 	}
 
+	/**
+	 * Forwards a deactivate event to the succeeding processor.
+	 * 
+	 * @param event the deactivate event
+	 */
 	public final void forwardDeactivate(DeactivateEvent event) {
 		forwardGeneric(event);
 	}
 
+	/**
+	 * Forwards a deactivate event to a certain succeeding processor.
+	 * 
+	 * @param successorIndex   the index of the succeeding processor
+	 * @param event            the deactivate event
+	 * @param callbackListener a callback listener
+	 */
 	public final void forwardDeactivate(int successorIndex, DeactivateEvent event,
 			CallbackListener<DeactivateEvent> callbackListener) {
 		forwardGeneric(successorIndex, event, callbackListener);
 	}
 
+	/**
+	 * Forwards an deactivate event to a certain succeeding processor.
+	 * 
+	 * @param successorIndex the index of the succeeding processor
+	 * @param event          the deactivate event
+	 */
 	public final void forwardDeactivate(int successorIndex, DeactivateEvent event) {
 		forwardGeneric(successorIndex, event);
 	}
 
+	/**
+	 * Forwards a suspend event to the succeeding processor.
+	 * 
+	 * @param event            the suspend event
+	 * @param callbackListener a callback listener
+	 */
 	public final void forwardSuspend(SuspendEvent event, CallbackListener<SuspendEvent> callbackListener) {
 		forwardGeneric(event, callbackListener);
 	}
 
+	/**
+	 * Forwards a suspend event to the succeeding processor.
+	 * 
+	 * @param event the suspend event
+	 */
 	public final void forwardSuspend(SuspendEvent event) {
 		forwardGeneric(event);
 	}
 
+	/**
+	 * Forwards a suspend event to a certain succeeding processor.
+	 * 
+	 * @param successorIndex   the index of the succeeding processor
+	 * @param event            the suspend event
+	 * @param callbackListener a callback listener
+	 */
 	public final void forwardSuspend(int successorIndex, SuspendEvent event,
 			CallbackListener<SuspendEvent> callbackListener) {
 		forwardGeneric(successorIndex, event, callbackListener);
 	}
 
+	/**
+	 * Forwards a suspend event to a certain succeeding processor.
+	 * 
+	 * @param successorIndex the index of the succeeding processor
+	 * @param event          the suspend event
+	 */
 	public final void forwardSuspend(int successorIndex, SuspendEvent event) {
 		forwardGeneric(successorIndex, event);
 	}
 
+	/**
+	 * Forwards a resume event to the succeeding processor.
+	 * 
+	 * @param event            the resume event
+	 * @param callbackListener a callback listener
+	 */
 	public final void forwardResume(ResumeEvent event, CallbackListener<ResumeEvent> callbackListener) {
 		forwardGeneric(event, callbackListener);
 	}
 
+	/**
+	 * Forwards a resume event to the succeeding processor.
+	 * 
+	 * @param event the resume event
+	 */
 	public final void forwardResume(ResumeEvent event) {
 		forwardGeneric(event);
 	}
 
+	/**
+	 * Forwards a resume event to a certain succeeding processor.
+	 * 
+	 * @param successorIndex   the index of the succeeding processor
+	 * @param event            the resume event
+	 * @param callbackListener a callback listener
+	 */
 	public final void forwardResume(int successorIndex, ResumeEvent event,
 			CallbackListener<ResumeEvent> callbackListener) {
 		forwardGeneric(successorIndex, event, callbackListener);
 	}
 
+	/**
+	 * Forwards a resume event to a certain succeeding processor.
+	 * 
+	 * @param successorIndex the index of the succeeding processor
+	 * @param event          the resume event
+	 */
 	public final void forwardResume(int successorIndex, ResumeEvent event) {
 		forwardGeneric(successorIndex, event);
 	}
 
+	/**
+	 * Forwards a cancel event to the succeeding processor.
+	 * 
+	 * @param event            the cancel event
+	 * @param callbackListener a callback listener
+	 */
 	public final void forwardCancel(CancelEvent event, CallbackListener<CancelEvent> callbackListener) {
 		forwardGeneric(event, callbackListener);
 	}
 
+	/**
+	 * Forwards a cancel event to the succeeding processor.
+	 * 
+	 * @param event the cancel event
+	 */
 	public final void forwardCancel(CancelEvent event) {
 		forwardGeneric(event);
 	}
 
+	/**
+	 * Forwards a cancel event to a certain succeeding processor.
+	 * 
+	 * @param successorIndex   the index of the succeeding processor
+	 * @param event            the cancel event
+	 * @param callbackListener a callback listener
+	 */
 	public final void forwardCancel(int successorIndex, CancelEvent event,
 			CallbackListener<CancelEvent> callbackListener) {
 		forwardGeneric(successorIndex, event, callbackListener);
 	}
 
+	/**
+	 * Forwards a cancel event to a certain succeeding processor.
+	 * 
+	 * @param successorIndex the index of the succeeding processor
+	 * @param event          the cancel event
+	 */
 	public final void forwardCancel(int successorIndex, CancelEvent event) {
 		forwardGeneric(successorIndex, event);
 	}
 
 	// todo, callback-funktion müssten in die listener?
 
-	public final void callback(E event, boolean success) {
+	protected final void callback(E event, boolean success) {
 		callbackGeneric(event, success);
 	}
 
-	public final void callback(E event, boolean success, PushAction context) {
+	protected final void callback(E event, boolean success, PushAction context) {
 		callbackGeneric(event, success, context);
 	}
 
+	/**
+	 * Triggers a callback for an activate event.
+	 * 
+	 * @param event   the event
+	 * @param success the result
+	 */
 	public final void callback(ActivateEvent event, boolean success) {
 		callbackGeneric(event, success);
 	}
 
+	/**
+	 * Triggers a callback for an activate event.
+	 * 
+	 * @param event   the event
+	 * @param success the result
+	 * @param context context of the callback
+	 */
 	public final void callback(ActivateEvent event, boolean success, PushAction context) {
 		callbackGeneric(event, success, context);
 	}
 
+	/**
+	 * Triggers a callback for a deactivate event.
+	 * 
+	 * @param event   the event
+	 * @param success the result
+	 */
 	public final void callback(DeactivateEvent event, boolean success) {
 		callbackGeneric(event, success);
 	}
 
+	/**
+	 * Triggers a callback for a deactivate event.
+	 * 
+	 * @param event   the event
+	 * @param success the result
+	 * @param context context of the callback
+	 */
 	public final void callback(DeactivateEvent event, boolean success, PushAction context) {
 		callbackGeneric(event, success, context);
 	}
 
+	/**
+	 * Triggers a callback a suspend event.
+	 * 
+	 * @param event   the event
+	 * @param success the result
+	 */
 	public final void callback(SuspendEvent event, boolean success) {
 		callbackGeneric(event, success);
 	}
 
+	/**
+	 * Triggers a callback a suspend event.
+	 * 
+	 * @param event   the event
+	 * @param success the result
+	 * @param context context of the callback
+	 */
 	public final void callback(SuspendEvent event, boolean success, PushAction context) {
 		callbackGeneric(event, success, context);
 	}
 
+	/**
+	 * Triggers a callback for a resume event.
+	 * 
+	 * @param event   the event
+	 * @param success the result
+	 */
 	public final void callback(ResumeEvent event, boolean success) {
 		callbackGeneric(event, success);
 	}
 
+	/**
+	 * Triggers a callback for a resume event.
+	 * 
+	 * @param event   the event
+	 * @param success the result
+	 * @param context context of the callback
+	 */
 	public final void callback(ResumeEvent event, boolean success, PushAction context) {
 		callbackGeneric(event, success, context);
 	}
 
+	/**
+	 * Triggers a callback for a cancel event.
+	 * 
+	 * @param event   the event
+	 * @param success the result
+	 */
 	public final void callback(CancelEvent event, boolean success) {
 		callbackGeneric(event, success);
 	}
 
+	/**
+	 * Triggers a callback for a cancel event. *
+	 * 
+	 * @param event   the event
+	 * @param success the result
+	 * @param context context of the callback
+	 */
 	public final void callback(CancelEvent event, boolean success, PushAction context) {
 		callbackGeneric(event, success, context);
 	}

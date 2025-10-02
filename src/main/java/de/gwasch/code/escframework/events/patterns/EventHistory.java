@@ -5,7 +5,7 @@ import de.gwasch.code.escframework.events.events.Event;
 /**
  * {@code EventHistory} is used to filter for new or reinserted events.
  * <p>
- * An shall be new if its {@link Event#getId()} is higher than the latest one received.
+ * An event is new if its {@link Event#getId()} is higher than the latest one received.
  * This typically presumes that an {@code Initializer} sets Ids in the processor network.
  * 
  * @see Rule

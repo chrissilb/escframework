@@ -210,8 +210,7 @@ public class ManagedThread<E extends Event> extends Processor<E> {
 	 * Constructs a {@code ManagedThread}.
 	 * 
 	 * @param name       the name of this {@code Processor}
-	 * @param pushAction action to provide {@link Callback}s within the caller
-	 *                   thread
+	 * @param pushAction the action to push
 	 * 
 	 * @see MainPushAction
 	 * @see SwingPushAction
@@ -241,7 +240,7 @@ public class ManagedThread<E extends Event> extends Processor<E> {
 	 * Constructs a {@code ManagedThread}. The name of this {@code Processor} is an
 	 * empty {@code String}.
 	 * 
-	 * @param pushAction
+	 * @param pushAction the action to push
 	 */
 	public ManagedThread(PushAction pushAction) {
 		this("", pushAction);

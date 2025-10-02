@@ -23,7 +23,7 @@ public class ActionIntervalEvent extends AbstractEvent {
 	private Rule rule;
 	
 	/**
-	 * Constructs the {@code ActionIntervalEvent} based a {@link Rule}. It sets its {@code pushTime}.
+	 * Constructs the {@code ActionIntervalEvent} based on a {@link Rule}. It sets its {@code pushTime}.
 	 * The {@code pushTime} is set to {@code offset} + {@code interval}. The {@code offset} is the
 	 * {@code pushTime} of the last event ({@link Rule#getLastEvent()} if existent or the current time.
 	 * The {@code interval} is {@link Rule#getActionInterval()} adjust by a random number and

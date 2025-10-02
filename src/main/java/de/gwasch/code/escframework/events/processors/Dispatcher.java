@@ -303,13 +303,6 @@ public class Dispatcher<E extends Event> extends Processor<E> {
 		resumeCallbackHandler = new ResumeCallbackHandler();
 		cancelCallbackHandler = new CancelCallbackHandler();
 		nrActiveEvents = 0;
-
-//		setHandler(null, new ProcessHandler());
-//		installListener(ActivateEvent.class, new ActivateHandler());
-//		installListener(DeactivateEvent.class, new DeactivateHandler());
-//		installListener(SuspendEvent.class, new SuspendHandler());
-//		installListener(ResumeEvent.class, new ResumeHandler());
-//		installListener(CancelEvent.class, new CancelHandler());
 	}
 
 	/**
@@ -342,7 +335,7 @@ public class Dispatcher<E extends Event> extends Processor<E> {
 
 		innerMap.get(eventClass).add(listener);
 
-		if (getListener(null) == null) {
+		if (!hasListener(null)) {
 			installListener(null, new ProcessHandler());
 		}
 	}
@@ -460,11 +453,11 @@ public class Dispatcher<E extends Event> extends Processor<E> {
 	public void register(StateListener listener) {
 		stateListeners.add(listener);
 
-		if (getListener(null) == null) {
+		if (!hasListener(null)) {
 			installListener(null, new ProcessHandler());
 		}
 
-		if (getListener(ActivateEvent.class) == null) {
+		if (!hasListener(ActivateEvent.class)) {
 			installListener(ActivateEvent.class, new ActivateHandler());
 			installListener(DeactivateEvent.class, new DeactivateHandler());
 			installListener(SuspendEvent.class, new SuspendHandler());
