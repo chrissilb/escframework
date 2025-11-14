@@ -6,11 +6,21 @@ package de.gwasch.code.escframework.events.events;
 public class SuspendEvent extends AbstractEvent {
 	
 	private Event patternEvent;
-	
+
+	/**
+	 * Constructs a {@code SuspendEvent}.
+	 * 
+	 * @param patternEvent defines which events shall be suspended via
+	 *                     {@code equals}. {@code null} means all events shall be
+	 *                     suspended.
+	 */
 	public SuspendEvent(Event patternEvent) {
 		this.patternEvent = patternEvent;
 	}
 	
+	/**
+	 * Constructs a {@code SuspendEvent} to suspend all events.
+	 */
 	public SuspendEvent() {
 		this(null);
 	}
@@ -20,6 +30,12 @@ public class SuspendEvent extends AbstractEvent {
 		return clone;
 	}
 	
+	/**
+	 * Returns the pattern event which defines via {@code equals} which events shall
+	 * be suspended.
+	 * 
+	 * @return the pattern event
+	 */
 	public Event getPatternEvent() {
 		return patternEvent;
 	}

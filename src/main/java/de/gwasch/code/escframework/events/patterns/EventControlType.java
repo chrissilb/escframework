@@ -5,8 +5,8 @@ import java.util.List;
 
 /**
  * A {@code EventControlType} contains a list of {@link EventControl}s. A
- * {@link PatternMatcher} distributes incoming events grouped and ordered by
- * {@code EventControlType}s.
+ * {@link PatternMatcher} distributes incoming events to event controls grouped
+ * and ordered by {@code EventControlType}s.
  */
 
 public class EventControlType {
@@ -26,6 +26,7 @@ public class EventControlType {
 
 	/**
 	 * Returns its name.
+	 * 
 	 * @return its name
 	 */
 	public String getName() {
@@ -34,6 +35,7 @@ public class EventControlType {
 
 	/**
 	 * Adds an event control.
+	 * 
 	 * @param eventControl an event control
 	 */
 	public void addEventControl(EventControl eventControl) {
@@ -42,14 +44,16 @@ public class EventControlType {
 
 	/**
 	 * Removes an event control.
+	 * 
 	 * @param eventControl then event control
 	 */
 	public void removeEventControl(EventControl eventControl) {
 		eventControls.remove(eventControl);
 	}
 
-	/** 
+	/**
 	 * Returns the event controls.
+	 * 
 	 * @return the event controls
 	 */
 	public List<EventControl> getEventControls() {

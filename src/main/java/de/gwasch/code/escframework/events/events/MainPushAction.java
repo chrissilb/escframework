@@ -91,20 +91,9 @@ public class MainPushAction extends AbstractPushAction {
 	/**
 	 * Constructs a {@code MainPushAction}.
 	 * 
-	 * @param queue a BlockingQueue to transfer the containing action 
+	 * @param queue a BlockingQueue to transfer the containing action
 	 */
 	public MainPushAction(BlockingQueue<Runnable> queue) {
-		this(queue, null);
-	}
-
-	/**
-	 * Constructs a {@code MainPushAction}.
-	 * 
-	 * @param queue a BlockingQueue to transfer the containing action 
-	 * @param action the action to push
-	 */
-	public MainPushAction(BlockingQueue<Runnable> queue, Action action) {
-		super(action);
 		this.queue = queue;
 	}
 
@@ -113,6 +102,10 @@ public class MainPushAction extends AbstractPushAction {
 		return clone;
 	}
 
+	/**
+	 * Executes the containing action by adding a corresponding runnable to the
+	 * corresponding BlockingQueue.
+	 */
 	public boolean execute() {
 
 		queue.add(new Runnable() {

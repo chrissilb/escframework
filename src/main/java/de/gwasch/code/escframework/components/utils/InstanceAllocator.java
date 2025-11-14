@@ -10,7 +10,7 @@ import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -46,6 +46,7 @@ import de.gwasch.code.escframework.components.patterns.TickRuleFactory;
 import de.gwasch.code.escframework.components.patterns.WithinRuleFactory;
 import de.gwasch.code.escframework.events.events.Event;
 import de.gwasch.code.escframework.events.events.TimerAction;
+import de.gwasch.code.escframework.events.patterns.ActionManager;
 import de.gwasch.code.escframework.events.patterns.PatternMatcher;
 import de.gwasch.code.escframework.events.patterns.Rule;
 import de.gwasch.code.escframework.events.processors.Dispatcher;
@@ -64,6 +65,13 @@ import de.gwasch.code.escframework.utils.gapsort.GapSorter;
  * {@link #create(Class, Object...)}.
  */
 public class InstanceAllocator {
+
+	private static class InvocationActionManager implements ActionManager {
+
+		public void process(Event event) {
+			invocationManager.invoke(null, (InvocationEvent) event);
+		}
+	}
 
 //	private static class ReturnPredicate implements Predicate<ReturnEvent> {
 //
@@ -87,15 +95,15 @@ public class InstanceAllocator {
 	private static PatternMatcher patternMatcher;
 	private static Map<Class<? extends Annotation>, RuleFactory<? extends Annotation>> ruleFactories;
 
-	private static Map<Object, Skeleton> proxySkeletonMap;
+	private static Map<Stub, Skeleton> stubSkeletonMap;
 
 	static {
 		types = new HashMap<Class<?>, MetaType>();
 
-		timerPN = TimerFactory.createSwingTimer();
+		timerPN = TimerFactory.createSwingTimer(); // todo, swing oder main konfigurierbar machen
 		timerPN.activate();
 
-		proxySkeletonMap = new HashMap<>();
+		stubSkeletonMap = new HashMap<>();
 
 		// create processors
 		Dispatcher<Event> patternDispatcher;
@@ -103,6 +111,7 @@ public class InstanceAllocator {
 		invocationPN = new PNBuilder<Event>("invocation").add(new Initializer<>()).add(new TimerHandler<>(timerPN))
 				.add(patternDispatcher = new Dispatcher<>("patternDispatcher")).add(dispatcher = new Dispatcher<>())
 				.top();
+		// NOTE: activate() is not called because of no consumers
 
 		// configure stub
 		stubOut = new EventOutputStream<>(invocationPN);
@@ -113,13 +122,18 @@ public class InstanceAllocator {
 
 		// configure pattern matcher
 		patternMatcher = new PatternMatcher(patternDispatcher, invocationPN);
+//		invocationPostEventHandler = new InvocationPostEventHandler(invocationPN);
 		invocationPostEventHandler = new InvocationPostEventHandler();
-		invocationPostEventHandler.setProcessor(invocationPN);
+//		invocationPostEventHandler.setProcessor(invocationPN);
 		patternMatcher.setPostEventListener(invocationPostEventHandler);
 		invocationManager = new InvocationManager();
 		invocationManager.setStreams(stubIn, stubOut);
-		patternMatcher.setActionManager(invocationManager);
-		dispatcher.register(patternMatcher, ReturnEvent.class, stubIn.getEventHandler());
+
+		InvocationActionManager iam = new InvocationActionManager();
+		patternMatcher.setActionManager(iam);
+//		dispatcher.register(patternMatcher, ReturnEvent.class, stubIn.getEventHandler());
+
+		dispatcher.register(ReturnEvent.class, stubIn.getEventHandler());
 
 		ruleFactories = new HashMap<>();
 		addRuleFactory(After.class, new AfterRuleFactory());
@@ -140,6 +154,17 @@ public class InstanceAllocator {
 	 */
 	public static Processor<TimerAction<Event>> getTimerPN() {
 		return timerPN;
+	}
+
+	/**
+	 * Set the timer processor network which handles timer actions.
+	 * {@link TimerFactory} provides utility functions to create a timer PN. By
+	 * default {@link TimerFactory#createSwingTimer()} is set.
+	 * 
+	 * @param timerPN the timer processor network
+	 */
+	public static void setTimerPN(Processor<TimerAction<Event>> timerPN) {
+		InstanceAllocator.timerPN = timerPN;
 	}
 
 	/**
@@ -165,10 +190,28 @@ public class InstanceAllocator {
 	 * 
 	 * @return the invocation manager
 	 */
-	public static InvocationManager getInvocationManager() {
+	static InvocationManager getInvocationManager() {
 		return invocationManager;
 	}
 
+	/**
+	 * Returns the invocation post event handler.
+	 * 
+	 * @return the invocation post event handler
+	 */
+	static InvocationPostEventHandler getInvocationPostEventHandler() {
+		return invocationPostEventHandler;
+	}
+
+	static Skeleton getSkeleton(Object proxy) {
+		Stub stub = (Stub)Proxy.getInvocationHandler(proxy);
+		return getSkeleton(stub);
+	}
+	
+	static Skeleton getSkeleton(Stub stub) {
+		return stubSkeletonMap.get(stub);
+	}
+	
 	private static void addType(Class<?> implType) {
 
 		MetaType metatype = new MetaType();
@@ -421,7 +464,8 @@ public class InstanceAllocator {
 
 	/**
 	 * Creates an invocation event.
-	 * @param thiz the instance which is typically a dynamic proxy
+	 * 
+	 * @param thiz       the instance which is typically a dynamic proxy
 	 * @param methodName the method name
 	 * @param paramTypes a list of parameter types
 	 * @param returnType the return type
@@ -454,7 +498,8 @@ public class InstanceAllocator {
 
 	/**
 	 * Creates an invocation event.
-	 * @param thiz the instance which is typically a dynamic proxy
+	 * 
+	 * @param thiz       the instance which is typically a dynamic proxy
 	 * @param methodName the method name
 	 * @return the invocation event
 	 */
@@ -464,7 +509,8 @@ public class InstanceAllocator {
 
 	/**
 	 * Creates an invocation event.
-	 * @param thiz the instance which is typically a dynamic proxy
+	 * 
+	 * @param thiz   the instance which is typically a dynamic proxy
 	 * @param method the method
 	 * @return the invocation event
 	 */
@@ -474,7 +520,8 @@ public class InstanceAllocator {
 
 	/**
 	 * Creates an invocation event.
-	 * @param thiz the instance which is typically a dynamic proxy
+	 * 
+	 * @param thiz       the instance which is typically a dynamic proxy
 	 * @param metaMethod the meta method
 	 * @return the invocation event
 	 */
@@ -486,14 +533,15 @@ public class InstanceAllocator {
 
 	/**
 	 * Creates a return event.
-	 * @param thiz the instance which is typically a dynamic proxy
+	 * 
+	 * @param thiz            the instance which is typically a dynamic proxy
 	 * @param invocationEvent the invocation event the return event refers to
 	 * @return the return event
 	 */
 	public static ReturnEvent createReturnEvent(Object thiz, InvocationEvent invocationEvent) {
 
-		Skeleton skeleton = proxySkeletonMap.get(new ProxyWrapper((Proxy) thiz));
-
+		Skeleton skeleton = getSkeleton(thiz);
+		
 		ReturnEvent returnEvent = new ReturnEvent(skeleton, invocationEvent);
 		return returnEvent;
 	}
@@ -504,7 +552,7 @@ public class InstanceAllocator {
 	/**
 	 * Creates a {@code Service}
 	 * <p>
-	 * The {@code Service} instance is represented as a dynamic proxy. Involved
+	 * The {@code Service} instance is represented by a dynamic proxy. Involved
 	 * extensions are included. Attached rules are created and registered at the
 	 * {@code PatternMatcher}.
 	 * 
@@ -516,7 +564,8 @@ public class InstanceAllocator {
 	 *                      constructors, only. Otherwise corresponding
 	 *                      parameterization is not type-safe.
 	 * 
-	 * @return the service instance
+	 * @return the service instance or if it has extensions the outer extension
+	 *         which represents its entry point
 	 * 
 	 * @see Proxy
 	 * @see PatternMatcher
@@ -554,17 +603,34 @@ public class InstanceAllocator {
 		}
 	}
 
+	/**
+	 * Creates a component including its subcomponents (base and core).
+	 * 
+	 * @param <T>           the interface type
+	 * @param interfaceType the class of the interface type. This is equal to
+	 *                      {@link MetaType#getInterfaceType()} but needed
+	 *                      separately to determine the return type.
+	 * @param metaType      the meta type of the component
+	 * @param core          the core of the extension or {@code null} if it is a
+	 *                      service
+	 * @param args          constructor arguments of the component
+	 * @return the outer component which is the entry point of an invocation
+	 */
 	private static <T> T doCreate(Class<T> interfaceType, MetaType metaType, Object core, Object... args) {
 
-		try {
-//			Object service = metatype.getImplementationType().getDeclaredConstructor().newInstance();
-			Object service = metaType.getImplementationType().getDeclaredConstructors()[0].newInstance(args);
+		assert metaType.getInterfaceType() == interfaceType;
 
-			Stub stub = new Stub(metaType);
+		try {
+//			Object component = metatype.getImplementationType().getDeclaredConstructor().newInstance();
+			Object component = metaType.getImplementationType().getDeclaredConstructors()[0].newInstance(args);
+
+			Stub stub = new Stub();
 
 			ClassLoader clsLoader = ClassLoader.getSystemClassLoader();
 
-			Set<Class<?>> interfaces = new HashSet<Class<?>>();
+//			Set<Class<?>> interfaces = new HashSet<Class<?>>();
+			Set<Class<?>> interfaces = new LinkedHashSet<Class<?>>();
+			
 			interfaces.add(metaType.getInterfaceType());
 
 			Object base = null;
@@ -579,7 +645,7 @@ public class InstanceAllocator {
 				if (metaType.getBaseField() != null) {
 					Field f = metaType.getBaseField();
 					f.setAccessible(true);
-					f.set(service, base);
+					f.set(component, base);
 					f.setAccessible(false);
 				}
 			}
@@ -593,7 +659,7 @@ public class InstanceAllocator {
 			if (core != null && metaType.getCoreField() != null) {
 				Field f = metaType.getCoreField();
 				f.setAccessible(true);
-				f.set(service, core);
+				f.set(component, core);
 				f.setAccessible(false);
 			}
 
@@ -606,19 +672,18 @@ public class InstanceAllocator {
 
 			Object root = extCore;
 
-			Skeleton skeleton = new Skeleton(metaType, service, base, core);
+			Skeleton skeleton = new Skeleton(metaType, component, base, core);
 			skeletons.add(skeleton);
 
 			// install streams
-			dispatcher.register(skeleton, ReturnEvent.class, stubIn.getEventHandler());
+//			dispatcher.register(skeleton, ReturnEvent.class, stubIn.getEventHandler());
 //			dispatcher.registerListenerPredicate(stubIn.getEventHandler(), RETURN_PREDICATE);
 //			stub.setStreams(stubIn, stubOut);
 			dispatcher.register(new ProxyWrapper((Proxy) proxy), InvocationEvent.class, skeleton.getEventHandler());
 //			skeleton.setOut(skeletonOut);
-			skeleton.setPostEventListener(invocationPostEventHandler);
+//			skeleton.setPostEventListener(invocationPostEventHandler);
 
-			proxySkeletonMap.put(new ProxyWrapper((Proxy) proxy), skeleton); // todo, eigentlich werden nur die
-																				// thiz-proxys benötigt
+			stubSkeletonMap.put(stub, skeleton); // todo, eigentlich werden nur die thiz-proxys benötigt
 
 			T obj = interfaceType.cast(root);
 
@@ -632,7 +697,7 @@ public class InstanceAllocator {
 
 		for (Skeleton skeleton : skeletons) {
 			MetaType metaType = skeleton.getMetaType();
-			Object service = skeleton.getService();
+			Object service = skeleton.getComponent();
 
 			if (metaType.getThizField() != null) {
 				Field f = metaType.getThizField();
@@ -654,7 +719,8 @@ public class InstanceAllocator {
 
 	/**
 	 * Removes a rule factory by its annotation type
-	 * @param <T> the annotation type
+	 * 
+	 * @param <T>                the annotation type
 	 * @param ruleAnnotationType the annotation class
 	 */
 	public static <T extends Annotation> void removeRuleFactory(Class<T> ruleAnnotationType) {

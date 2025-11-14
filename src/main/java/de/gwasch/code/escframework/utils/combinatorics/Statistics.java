@@ -6,6 +6,9 @@ package de.gwasch.code.escframework.utils.combinatorics;
  */
 public class Statistics {
 
+	private Statistics() {
+	}
+	
 	/**
 	 * Calculates the binomial coefficient.
 	 * @param n Number of values

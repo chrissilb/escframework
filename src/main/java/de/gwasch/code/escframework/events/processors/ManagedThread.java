@@ -28,6 +28,12 @@ import de.gwasch.code.escframework.utils.logging.Logger;
  * {@link SwingPushAction} to give feedback to Swing's Event Dispatch Thread
  * (see <a href="https://docs.oracle.com/javase/tutorial/uiswing/">Creating a
  * GUI With Swing</a>).
+ * <p>
+ * {@code ManagedThread} holds a {@link Condition} to pause its thread. If a
+ * {@link TimerAction} becomes processed it calls
+ * {@link TimerAction#setCondition(Condition)} and hands over its condition
+ * instance. This enables the timer action to pause the thread as well and it
+ * enables the managed thread to cancel the pause.
  * 
  * @param <E> the event type considered by the {@code ManagedThread}
  */
@@ -47,7 +53,7 @@ public class ManagedThread<E extends Event> extends Processor<E> {
 			// todo, ManagedThread sollte selbst erkennen, in welchen Thread zurückgeschickt
 			// werden muss
 			// das müsste aber immer derselbe sein
-			callback(event, success, pushAction.clone());
+			callback(event, success, callbackPushAction.clone());
 
 			lock.unlock();
 		}
@@ -80,7 +86,7 @@ public class ManagedThread<E extends Event> extends Processor<E> {
 				if (!isActive) {
 					assert deactivateCallbackHandler.finishCalled; // todo, kann bei ungünstigem Threadwechsel false
 																	// sein. Hier muss auf finishCalled gewartet werden
-					callback(deactivateEvent, true, pushAction.clone());
+					callback(deactivateEvent, true, callbackPushAction.clone());
 					break;
 				}
 			}
@@ -131,7 +137,7 @@ public class ManagedThread<E extends Event> extends Processor<E> {
 
 		public void finish(ActivateEvent event, boolean success) {
 
-			callback(event, success, pushAction.clone());
+			callback(event, success, callbackPushAction.clone());
 		}
 	}
 
@@ -196,7 +202,7 @@ public class ManagedThread<E extends Event> extends Processor<E> {
 
 	private Thread thread;
 	private volatile boolean isActive;
-	private final PushAction pushAction;
+	private final PushAction callbackPushAction;
 
 	private volatile E currentEvent;
 
@@ -209,18 +215,19 @@ public class ManagedThread<E extends Event> extends Processor<E> {
 	/**
 	 * Constructs a {@code ManagedThread}.
 	 * 
-	 * @param name       the name of this {@code Processor}
-	 * @param pushAction the action to push
+	 * @param name               the name of this {@code Processor}
+	 * @param callbackPushAction the action to execute a callback action. It is used
+	 *                           to deliver the callback in the caller thread.
 	 * 
 	 * @see MainPushAction
 	 * @see SwingPushAction
 	 */
-	public ManagedThread(String name, PushAction pushAction) {
+	public ManagedThread(String name, PushAction callbackPushAction) {
 		super(name);
 
 		thread = null;
 		isActive = false;
-		this.pushAction = pushAction;
+		this.callbackPushAction = callbackPushAction;
 
 		currentEvent = null;
 
@@ -240,9 +247,13 @@ public class ManagedThread<E extends Event> extends Processor<E> {
 	 * Constructs a {@code ManagedThread}. The name of this {@code Processor} is an
 	 * empty {@code String}.
 	 * 
-	 * @param pushAction the action to push
+	 * @param callbackPushAction the action to execute a callback action. It is used
+	 *                           to deliver the callback in the caller thread.
+	 * 
+	 * @see MainPushAction
+	 * @see SwingPushAction
 	 */
-	public ManagedThread(PushAction pushAction) {
-		this("", pushAction);
+	public ManagedThread(PushAction callbackPushAction) {
+		this("", callbackPushAction);
 	}
 }

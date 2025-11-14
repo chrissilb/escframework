@@ -5,76 +5,92 @@ import java.util.Map;
 
 import de.gwasch.code.escframework.states.exceptions.MaskAlreadyDefinedException;
 
-public class MaskPool
-{
-    private static MaskPool theInstance = null;
-    Map<Class<?>, MaskPair<?>> maskPool;
+/**
+ * A {@code MaskPool} has a map of enum types to {@link MaskPair}s containing a
+ * start and a stop mask. It uses the Singleton design pattern.
+ */
+public class MaskPool {
+	private static MaskPool theInstance = null;
+	Map<Class<?>, MaskPair<?>> maskPool;
 
-    private MaskPool() { 
-    	maskPool = new HashMap<Class<?>, MaskPair<?>>();
-    }
+	private MaskPool() {
+		maskPool = new HashMap<Class<?>, MaskPair<?>>();
+	}
 
-    public static MaskPool getInstance() {
-        if (theInstance == null) theInstance = new MaskPool();
-        return theInstance;
-    }
+	/**
+	 * Returns the single {@code MaskPool} instance.
+	 * 
+	 * @return the instance
+	 */
+	public static MaskPool getInstance() {
+		if (theInstance == null)
+			theInstance = new MaskPool();
+		return theInstance;
+	}
 
-    public void addMaskPair(Class<?> type) {
-        if (maskPool.containsKey(type)) {
-            throw new MaskAlreadyDefinedException(type);
-        }
-        
-        maskPool.put(type, null);
-    }
+	public <T extends Enum<T>> void addMaskPair(Class<T> type) {
+		if (maskPool.containsKey(type)) {
+			throw new MaskAlreadyDefinedException(type);
+		}
 
+		maskPool.put(type, null);
+	}
 
-    public <T extends Enum<T>> void addMaskPair(Class<T> type, T integrativeState) {
-        if (maskPool.containsKey(type)) {
-            throw new MaskAlreadyDefinedException(type);
-        }
-        
-        Mask<T, T> startMask = new Mask<T, T>();
-        Mask<T, T> stopMask = new Mask<T, T>();
+	/**
+	 * Creates a mask pair for an enum type according to an integrative state and
+	 * adds it to the mask pool. For all states lower than the integrative state the
+	 * start mask gets the state before the integrative state as and output state or
+	 * the the first state if the integrative state is the first state and the stop
+	 * mask get the first state. For all other states the start mask gets the last
+	 * state and the stop mask the integrative state.
+	 * @throws MaskAlreadyDefinedException if the{@code type} is already added
+	 * 
+	 * @param <T>              the enum type
+	 * @param type             the class of the enum type
+	 * @param integrativeState 
+	 */
+	public <T extends Enum<T>> void addMaskPair(Class<T> type, T integrativeState) {
+		if (maskPool.containsKey(type)) {
+			throw new MaskAlreadyDefinedException(type);
+		}
 
-        T[] stateValues = type.getEnumConstants();
-        T firstState = stateValues[0];
-        T laststate = stateValues[stateValues.length - 1];
-        T beforeIntegrative;
+		Mask<T, T> startMask = new Mask<T, T>();
+		Mask<T, T> stopMask = new Mask<T, T>();
 
-        int idx = integrativeState.ordinal();
+		T[] stateValues = type.getEnumConstants();
+		T firstState = stateValues[0];
+		T laststate = stateValues[stateValues.length - 1];
+		T beforeIntegrative;
 
-        if (integrativeState.equals(firstState)) {
-            beforeIntegrative = integrativeState;		
-        }
-        else {
-            beforeIntegrative = stateValues[idx - 1];
-        }
+		int idx = integrativeState.ordinal();
 
-        for (T s : stateValues) {
-        	
-            if (s.compareTo(integrativeState) < 0) {
-                startMask.setMaskedValue(s, beforeIntegrative);
-                stopMask.setMaskedValue(s, firstState);
-            }
-            else {
-                startMask.setMaskedValue(s, laststate);
-                stopMask.setMaskedValue(s, integrativeState);
-            }
-        }
+		if (integrativeState.equals(firstState)) {
+			beforeIntegrative = integrativeState;
+		} else {
+			beforeIntegrative = stateValues[idx - 1];
+		}
 
-        maskPool.put(type, new MaskPair<T>(startMask, stopMask));
-    }
+		for (T s : stateValues) {
 
+			if (s.compareTo(integrativeState) < 0) {
+				startMask.setMaskedValue(s, beforeIntegrative);
+				stopMask.setMaskedValue(s, firstState);
+			} else {
+				startMask.setMaskedValue(s, laststate);
+				stopMask.setMaskedValue(s, integrativeState);
+			}
+		}
 
-    public <T> MaskPair<T> getMaskPair(Class<T> type) 
-    {
+		maskPool.put(type, new MaskPair<T>(startMask, stopMask));
+	}
+
+	public <T> MaskPair<T> getMaskPair(Class<T> type) {
 		@SuppressWarnings("unchecked")
-    	MaskPair<T> maskPair = (MaskPair<T>)maskPool.get(type);
+		MaskPair<T> maskPair = (MaskPair<T>) maskPool.get(type);
 		return maskPair;
-    }
+	}
 
-
-    public boolean hasMaskPair(Class<?> type) {
-        return maskPool.containsKey(type);
-    }
+	public boolean hasMaskPair(Class<?> type) {
+		return maskPool.containsKey(type);
+	}
 }

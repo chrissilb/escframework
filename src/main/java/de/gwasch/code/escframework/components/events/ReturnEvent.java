@@ -1,6 +1,5 @@
 package de.gwasch.code.escframework.components.events;
 
-import de.gwasch.code.escframework.components.utils.Skeleton;
 import de.gwasch.code.escframework.events.events.AbstractEvent;
 
 /**
@@ -10,29 +9,49 @@ public class ReturnEvent extends AbstractEvent {
 
 	private InvocationEvent invocationEvent;
 	private Object returnValue;
-	private Throwable exception;
+	private Throwable throwable;
 	
-	public ReturnEvent(Object source, InvocationEvent invocationEvent, Object value, Throwable exception) {
+	/**
+	 * Creates a {@code ReturnEvent}.
+	 * @param source usually a component implemented via dynamic proxy
+	 * @param invocationEvent the causal invocation event
+	 * @param returnValue the return value
+	 * @param throwable a potential throwable as a feedback
+	 */
+	public ReturnEvent(Object source, InvocationEvent invocationEvent, Object returnValue, Throwable throwable) {
 		setSource(source);
 		this.invocationEvent = invocationEvent;
-		returnValue = value;
-		this.exception = exception;
+		this.returnValue = returnValue;
+		this.throwable = throwable;
 	}
 	
+	/**
+	 * Creates a {@code ReturnEvent}.
+	 * @param source usually a component implemented via dynamic proxy
+	 * @param invocationEvent the causal invocation event
+	 */
 	public ReturnEvent(Object source, InvocationEvent invocationEvent) {
 		this(source, invocationEvent, null, null);
 	}
 		
-	public InvocationEvent getInvocationEvent() {
-		return invocationEvent;
-	}
+//	public InvocationEvent getInvocationEvent() {
+//		return invocationEvent;
+//	}
 	
+	/**
+	 * Returns the return value.
+	 * @return the return value
+	 */
 	public Object getReturnValue() {
 		return returnValue;
 	}
 	
+	/**
+	 * Returns the throwable.
+	 * @return the throwable
+	 */
 	public Throwable getThrowable() {
-		return exception;
+		return throwable;
 	}
 	
 	public boolean equals(Object obj) {

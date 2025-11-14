@@ -12,6 +12,12 @@ import de.gwasch.code.escframework.states.utils.EnumUtil;
 public class SequentialTransitionMode<T extends Enum<T>> implements TransitionMode<T> {
 
 	/**
+	 * Creates a {@code SequentialTransitionMode}.
+	 */
+	public SequentialTransitionMode() {	
+	}
+	
+	/**
 	 * Returns the next higher or lower {@code enum} value to reach the {@code target} value based on the {@code current} value.
 	 */
 	public T singleTransition(T target, T current) {

@@ -7,9 +7,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import de.gwasch.code.escframework.components.events.InvocationEvent;
 import de.gwasch.code.escframework.events.events.Event;
 import de.gwasch.code.escframework.events.listeners.EventAdapter;
+import de.gwasch.code.escframework.events.listeners.PostEventListener;
 import de.gwasch.code.escframework.events.processors.Dispatcher;
 import de.gwasch.code.escframework.events.processors.Processor;
 
@@ -95,15 +95,6 @@ public class PatternMatcher {
 							consumed |= ce.onEvent(event);
 						}
 					}
-
-//					int controlEventIndex;
-//
-//					for (controlEventIndex = 0; controlEventIndex < eventControlTypes.size(); controlEventIndex++) {
-//						EventControlType cet = eventControlTypes.get(controlEventIndex);
-//						for (EventControl ce : cet.getEventControls()) {
-//							consumed |= ce.onEvent(event);
-//						}
-//					}
 				}
 
 			} catch (Throwable t) {
@@ -127,11 +118,9 @@ public class PatternMatcher {
 
 	private class DefaultActionnManager implements ActionManager {
 
-		public Object invoke(Object service, Event event) {
-			processor.process(event);
-			return null;
+		public void process(Event actionEvent) {
+			processor.process(actionEvent);
 		}
-
 	}
 
 	// Current restrictions:
@@ -191,18 +180,34 @@ public class PatternMatcher {
 		return processor;
 	}
 
+	/**
+	 * Sets a {@link PostEventListener} to handle feedback on incoming events.
+	 * @param listener the post event listener
+	 */
 	public void setPostEventListener(PostEventListener listener) {
 		postEventHandler = listener;
 	}
 
+	/**
+	 * Returns the action manager.
+	 * @return the action manager
+	 */
 	public ActionManager getActionManager() {
 		return actionManager;
 	}
 
+	/**
+	 * Sets the action manager.
+	 * @param actionManager the action manager.
+	 */
 	public void setActionManager(ActionManager actionManager) {
 		this.actionManager = actionManager;
 	}
 
+	/**
+	 * Adds a rule.
+	 * @param rule the rule
+	 */
 	public void addRule(Rule rule) {
 		assert rule != null;
 
@@ -219,6 +224,10 @@ public class PatternMatcher {
 		rule.setPatternMatcher(this);
 	}
 
+	/**
+	 * Removes a rule
+	 * @param rule the rule
+	 */
 	public void removeRule(Rule rule) {
 
 		if (!rules.contains(rule)) {
@@ -240,36 +249,41 @@ public class PatternMatcher {
 		rules.remove(rule);
 	}
 
-	public void clearRules() {
+//	public void clearRules() {
+//
+//		if (rules.size() == 0) {
+//			return;
+//		}
+//
+//		for (Rule rule : rules) {
+//			if (rule.getRuleMode() != RuleMode.INACTIVE) {
+//				rule.getPatternEventControl("deactivate").getRuleEventListener().onEvent();
+//			}
+//		}
+//
+//		dispatcher.unregister(Event.class, eventHandler);
+//	}
 
-		if (rules.size() == 0) {
-			return;
-		}
+//	public List<Rule> getRules() {
+//		return rules;
+//	}
 
-		for (Rule rule : rules) {
-			if (rule.getRuleMode() != RuleMode.INACTIVE) {
-				rule.getPatternEventControl("deactivate").getRuleEventListener().onEvent();
-			}
-		}
+//	public Rule getRuleByName(String name) {
+//
+//		for (Rule rule : rules) {
+//			if (rule.getName() != null && rule.getName().equals(name)) {
+//				return rule;
+//			}
+//		}
+//
+//		return null;
+//	}
 
-		dispatcher.unregister(Event.class, eventHandler);
-	}
-
-	public List<Rule> getRules() {
-		return rules;
-	}
-
-	public Rule getRuleByName(String name) {
-
-		for (Rule rule : rules) {
-			if (rule.getName() != null && rule.getName().equals(name)) {
-				return rule;
-			}
-		}
-
-		return null;
-	}
-
+	/**
+	 * Returns all rules with a given name.
+	 * @param name the name
+	 * @return a list of found rules
+	 */
 	public List<Rule> getRulesByName(String name) {
 
 		List<Rule> foundRules = new ArrayList<>();
@@ -307,15 +321,24 @@ public class PatternMatcher {
 		return foundRules;
 	}
 
+	/**
+	 * Adds an event control type at the end of the list of event control types.
+	 * @param eventControlType the event control type to ad
+	 */
 	public void addEventControlType(EventControlType eventControlType) {
 		eventControlTypes.add(eventControlType);
 	}
 
+	/**
+	 * Inserts an event control type at the specified position in the list of event control types.
+	 * @param index the position
+	 * @param eventControlType the event control type to add
+	 */
 	public void addEventControlType(int index, EventControlType eventControlType) {
 		eventControlTypes.add(index, eventControlType);
 	}
 
-	public EventControlType getEventControlType(String name) {
+	private EventControlType getEventControlType(String name) {
 		for (EventControlType ect : eventControlTypes) {
 			if (ect.getName().equals(name)) {
 				return ect;
@@ -325,18 +348,22 @@ public class PatternMatcher {
 		return null;
 	}
 
-	public void clearEventControlTyppes() {
-		eventControlTypes.clear();
-	}
+//	public void clearEventControlTyppes() {
+//		eventControlTypes.clear();
+//	}
 
-	public void removeEventControlType(EventControlType eventControlType) {
-		eventControlTypes.remove(eventControlType);
-	}
+//	public void removeEventControlType(EventControlType eventControlType) {
+//		eventControlTypes.remove(eventControlType);
+//	}
 
-	public Map<Event, Set<Rule>> getActionFinishEventRulesMap() {
-		return actionFinishEventRulesMap;
-	}
+//	public Map<Event, Set<Rule>> getActionFinishEventRulesMap() {
+//		return actionFinishEventRulesMap;
+//	}
 
+	/**
+	 * Registers the action finish event for a rule.
+	 * @param rule the rule
+	 */
 	public void registerActionFinishEvent(Rule rule) {
 
 		Event event = rule.getActionFinishEvent();
@@ -348,6 +375,10 @@ public class PatternMatcher {
 		rules.add(rule);
 	}
 
+	/**
+	 * Unregister the action finish event for a rule.
+	 * @param rule the rule
+	 */
 	public void unregisterActionFinishEvent(Rule rule) {
 
 		Event event = rule.getActionFinishEvent();

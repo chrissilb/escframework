@@ -7,6 +7,9 @@ import de.gwasch.code.escframework.states.exceptions.UnsupportedTypeException;
  */
 public class TypeUtil {
 
+	private TypeUtil() {
+	}
+	
 	/**
 	 * Returns the default value for a type.
 	 * 

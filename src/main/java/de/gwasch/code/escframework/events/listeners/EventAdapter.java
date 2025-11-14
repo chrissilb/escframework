@@ -10,6 +10,9 @@ import de.gwasch.code.escframework.events.events.Event;
  */
 public abstract class EventAdapter<E extends Event> implements EventListener<E> {
 
+	protected EventAdapter() {
+	}
+	
 	public boolean onProcess(E event) {
 		return true;
 	}

@@ -34,6 +34,10 @@ public class Range {
 		events = new LinkedList<>();
 	}
 
+	/**
+	 * Adds a new event to the range
+	 * @param event
+	 */
 	public void add(Event event) {
 
 		if (maxAge >= 0) {
@@ -71,6 +75,7 @@ public class Range {
 		}
 	}
 
+	//todo, müsste eigentlich benötigt werden?
 //	public void cleanUp() {
 //		if (maxAge >= 0) {
 //			long currentTime = System.currentTimeMillis();
@@ -100,10 +105,18 @@ public class Range {
 		events.clear();
 	}
 
+	/**
+	 * Removes the oldest event of the range.
+	 * @return the removed event
+	 */
 	public Event removeOldest() {
 		return events.remove(events.size() - 1);
 	}
 
+	/**
+	 * Returns the amount of covered events.
+	 * @return the amount of events
+	 */
 	public int getSize() {
 		return events.size();
 	}

@@ -74,7 +74,7 @@ public abstract class Rule {
 	 * 
 	 * @return the corresponding pattern matcher
 	 */
-	public PatternMatcher getPatternMatcher() {
+	protected PatternMatcher getPatternMatcher() {
 		return patternMatcher;
 	}
 
@@ -82,13 +82,18 @@ public abstract class Rule {
 		this.patternMatcher = patternMatcher;
 	}
 
-	public void addPatternEventControl(PatternEventControl patternEventControl) {
+	protected void addPatternEventControl(PatternEventControl patternEventControl) {
 		eventControls.add(patternEventControl);
 	}
 
-	public PatternEventControl getPatternEventControl(String name) {
+	/**
+	 * Returns a pattern event control of the rule by its type name
+	 * @param typeName the name of the event control type
+	 * @return the pattern event control or {@code null} if not found
+	 */
+	public PatternEventControl getPatternEventControl(String typeName) {
 		for (EventControl ec : eventControls) {
-			if (ec.getTypeName().equals(name)) {
+			if (ec.getTypeName().equals(typeName)) {
 				return (PatternEventControl) ec;
 			}
 		}
@@ -96,11 +101,11 @@ public abstract class Rule {
 		return null;
 	}
 
-	public void removeEventControl(EventControl controlEvent) {
+	protected void removeEventControl(EventControl controlEvent) {
 		eventControls.remove(controlEvent);
 	}
 
-	public List<EventControl> getEventControls() {
+	protected List<EventControl> getEventControls() {
 		return eventControls;
 	}
 
@@ -122,6 +127,11 @@ public abstract class Rule {
 		this.name = name;
 	}
 
+	/**
+	 * Returns the rule mode state.
+	 * 
+	 * @return the rule mode state
+	 */
 	public SimpleState<RuleMode> getRuleModeState() {
 		return ruleMode;
 	}

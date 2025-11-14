@@ -5,56 +5,52 @@ import java.lang.reflect.Method;
 
 import de.gwasch.code.escframework.components.events.InvocationEvent;
 
+/**
+ * A {@code Stub} sends {@code InvocationEvent}s which are usually handled by a
+ * {@code Skeleton}. It receives feedback via {@code ReturnEvent}.
+ */
 public class Stub implements InvocationHandler {
-		
-//	private EventInputStream<ReturnEvent> in;
-//	private EventOutputStream<InvocationEvent> out;
-	
-	private MetaType metaType;
+
 	private boolean isServiceEntrance;
 
-	public Stub(MetaType metatype) {
-		metaType = metatype;
+	/**
+	 * Creates a {@code Stub}.
+	 */
+	public Stub() {
 		isServiceEntrance = false;
 	}
-//	
-//	public boolean isServiceEntrance() {
-//		return isServiceEntrance;
-//	}
-	
+
+	/**
+	 * Defines if the stub is an entry point to the service, e.g. the first
+	 * extension of a service.
+	 * 
+	 * @param isServiceEntrance stub is service entrance
+	 */
 	public void setServiceEntrance(boolean isServiceEntrance) {
 		this.isServiceEntrance = isServiceEntrance;
 	}
-	
-	public MetaType getMetaType() {
-		return metaType;
+
+	private MetaType getMetaType() {
+		return InstanceAllocator.getSkeleton(this).getMetaType();
 	}
-//	
-//	public void setStreams(EventInputStream<ReturnEvent> in, EventOutputStream<InvocationEvent> out) {
-//		this.in = in;
-//		this.out = out;
-//	}
-//
-//	public EventInputStream<ReturnEvent> getIn() {
-//		return in;
-//	}
-//	
-//	public EventOutputStream<InvocationEvent> getOut() {
-//		return out;
-//	}
 	
 	public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
 
-//		System.out.println(method);
-		
+		assert getMetaType().getInterfaceType() == proxy.getClass().getInterfaces()[0];
+
 		MetaMethod metaMethod = new MetaMethod(method);
 		InvocationEvent ie = new InvocationEvent(proxy, metaMethod, args);
 
-		Object retval = InstanceAllocator.getInvocationManager().invoke(proxy, ie, isServiceEntrance);
+		if (!isServiceEntrance) {
+			proxy = null;
+		}
+
+		Object retval = InstanceAllocator.getInvocationManager().invoke(proxy, ie);
 		return retval;
 	}
-		
+
+	
 	public String toString() {
-		return metaType.getInterfaceType().getSimpleName();
+		return getMetaType().getInterfaceType().toString();
 	}
 }

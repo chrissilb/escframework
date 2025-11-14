@@ -13,6 +13,9 @@ import de.gwasch.code.escframework.states.utils.EnumUtil;
  * restrictive state can prevent to reach a lower strived state; "lower" in
  * therms of an enum value with a lower ordinal number.
  * <p>
+ * So a start restrictive state influences a start transition and a stop
+ * restrictive state influences a stop transition.
+ * <p>
  * The actual influence of start and stop restrictive states is defined by the
  * restriction type which can be offensive or defensive. The following table
  * shows how the exposed state value is calculated:
@@ -25,13 +28,13 @@ import de.gwasch.code.escframework.states.utils.EnumUtil;
  * </tr>
  * <tr>
  * <th>DEFENSIVE</th>
- * <td>min(strived, start restictive)</td>
+ * <td>min(strived, start restrictive)</td>
  * <td>max(strived, stop restrictive)</td>
  * </tr>
  * <tr>
  * <th>OFFENSIVE</th>
  * <td>max(strived, start restrictive)</td>
- * <td>min(strived, stop restictive)</td>
+ * <td>min(strived, stop restrictive)</td>
  * </tr>
  * </table>
  * If the strived state matches the exposed state it is called a consonant
@@ -159,7 +162,7 @@ public class StrivingState<T extends Enum<T>> extends State<T> {
 	public State<T> getStartRestriction() {
 		return startRestrictiveState;
 	}
-	
+
 	/**
 	 * Sets the {@code startRestrictiveState} which influences the exposed state
 	 * while the strived state is set to a higher value.
@@ -213,6 +216,7 @@ public class StrivingState<T extends Enum<T>> extends State<T> {
 
 	/**
 	 * Returns the strived state.
+	 * 
 	 * @return the strived state
 	 */
 	public State<T> getStrivedState() {

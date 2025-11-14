@@ -7,10 +7,20 @@ public class ResumeEvent extends AbstractEvent {
 	
 	private Event patternEvent;
 	
+	/**
+	 * Constructs a {@code ResumeEvent}.
+	 * 
+	 * @param patternEvent defines which events shall be resumed via
+	 *                     {@code equals}. {@code null} means all events shall be
+	 *                     resumed.
+	 */
 	public ResumeEvent(Event patternEvent) {
 		this.patternEvent = patternEvent;
 	}
 	
+	/**
+	 * Constructs a {@code ResumeEvent} to resume all events.
+	 */
 	public ResumeEvent() {
 		this(null);
 	}
@@ -20,6 +30,12 @@ public class ResumeEvent extends AbstractEvent {
 		return clone;
 	}
 	
+	/**
+	 * Returns the pattern event which defines via {@code equals} which events shall
+	 * be resumed.
+	 * 
+	 * @return the pattern event
+	 */
 	public Event getPatternEvent() {
 		return patternEvent;
 	}

@@ -28,7 +28,6 @@ import de.gwasch.code.escframework.events.listeners.StateListener;
  * {@link Event#getSource()} and by the definition of a {@link Predicate}.
  * Furthermore, {@link StateListener}s can be registered to observe the status
  * of the processor network.
- * 
  * <p>
  * {@code Dispatcher}s integrate themselves into the processor network once the
  * first {@code EventListener} is registered. So they produce no overhead if

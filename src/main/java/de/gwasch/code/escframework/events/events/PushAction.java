@@ -2,8 +2,8 @@ package de.gwasch.code.escframework.events.events;
 
 /**
  * A {@code PushAction} contains another {@link Action} and executes it.
- * It is used to execute a {@link CallbackAction} within the caller thread.
- * In this context a {@code PushAction} shall be clone if reused. 
+ * E.g. it is used to execute a {@link CallbackAction} within the caller thread.
+ * A {@code PushAction} shall be cloned if reused. 
  */
 public interface PushAction extends Action, Cloneable {	
 	

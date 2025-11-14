@@ -2,10 +2,13 @@ package de.gwasch.code.escframework.events.listeners;
 
 /** 
  * An abstract adapter class. The methods in this class are empty. 
- * It exists as convenience for creating concrete listeners.
+ * It exists as convenience for creating concrete handlers.
  */
 public abstract class StateAdapter implements StateListener {
 
+	protected StateAdapter() {
+	}
+	
 	public void onActivate() {
 	}
 

@@ -13,12 +13,10 @@ import de.gwasch.code.escframework.events.processors.ManagedThread;
  */
 public class SwingPushAction extends AbstractPushAction {
 
+	/**
+	 * Constructs a {@code SwingPushAction}.
+	 */
 	public SwingPushAction() {
-		super(null);
-	}
-
-	public SwingPushAction(Action action) {
-		super(action);
 	}
 
 	public SwingPushAction clone() {
@@ -26,6 +24,9 @@ public class SwingPushAction extends AbstractPushAction {
 		return clone;
 	}
 
+	/**
+	 * Executes the containing action within Swing's event dispatch thread.
+	 */
 	public boolean execute() {
 		assert !SwingUtilities.isEventDispatchThread();
 

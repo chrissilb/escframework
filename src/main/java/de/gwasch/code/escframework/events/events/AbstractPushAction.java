@@ -8,6 +8,10 @@ public abstract class AbstractPushAction extends AbstractAction implements PushA
 
 	private Action action;
 	
+	protected AbstractPushAction() {
+		this(null);
+	}
+	
 	protected AbstractPushAction(Action action) {
 		this.action = action;
 	}

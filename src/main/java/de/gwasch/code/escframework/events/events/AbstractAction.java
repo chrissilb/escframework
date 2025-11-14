@@ -8,7 +8,7 @@ public abstract class AbstractAction extends AbstractEvent implements Action {
 
 	protected AbstractAction() {
 	}
-	
+
 	public void cancel() {
 	}
 

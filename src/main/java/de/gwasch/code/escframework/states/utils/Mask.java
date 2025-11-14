@@ -3,7 +3,7 @@ package de.gwasch.code.escframework.states.utils;
 import java.util.HashMap;
 import java.util.Map;
 
-import de.gwasch.code.escframework.states.exceptions.StateMaskNotFoundException;
+import de.gwasch.code.escframework.states.exceptions.StateNotFoundException;
 
 /**
  * A {@code Mask} converts values ({@code actualValue}) to other values ({@code maskedValue}).
@@ -34,7 +34,7 @@ public class Mask<T, U>
     	maskedValue = maskedValues.get(actualValue);
     	
         if (maskedValue == null) {
-            throw new StateMaskNotFoundException(actualValue);
+            throw new StateNotFoundException(actualValue);
         }
         
         return maskedValue;
