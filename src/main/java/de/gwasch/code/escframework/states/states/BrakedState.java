@@ -4,7 +4,7 @@ import de.gwasch.code.escframework.events.listeners.EventAdapter;
 import de.gwasch.code.escframework.states.events.TransitionEvent;
 import de.gwasch.code.escframework.states.utils.EnumUtil;
 
-/**
+/** 
  * A {@code BrakedState} performs a state transition towards the strived state
  * by one step.
  * 
