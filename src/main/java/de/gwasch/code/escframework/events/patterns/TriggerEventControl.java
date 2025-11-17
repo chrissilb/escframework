@@ -35,10 +35,20 @@ public class TriggerEventControl extends PatternEventControl {
 		distributeEvents = false;
 	}
 
+	/**
+	 * Returns the event history.
+	 * 
+	 * @return the event history
+	 */
 	public EventHistory getEventHistory() {
 		return eventHistory;
 	}
 
+	/**
+	 * Sets the event history.
+	 * 
+	 * @param eventHistory the event history
+	 */
 	public void setEventHistory(EventHistory eventHistory) {
 		this.eventHistory = eventHistory;
 	}

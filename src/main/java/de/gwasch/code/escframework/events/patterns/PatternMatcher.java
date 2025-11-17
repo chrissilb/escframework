@@ -296,6 +296,11 @@ public class PatternMatcher {
 		return foundRules;
 	}
 
+	/**
+	 * Returns a rule via an activate {@code PatternEventControl}.
+	 * @param activatePatternEvent the activate pattern event
+	 * @return the first rule which can be found or {@code null}.
+	 */
 	public Rule getRuleByActivatePatternEvent(Event activatePatternEvent) {
 
 		for (Rule rule : rules) {
@@ -308,18 +313,18 @@ public class PatternMatcher {
 		return null;
 	}
 
-	public List<Rule> getRulesByActivatePatternEvent(Event activatePatternEvent) {
-
-		List<Rule> foundRules = new ArrayList<>();
-		for (Rule rule : rules) {
-			if (rule.getPatternEventControl("activate").getPatternEvent() != null
-					&& activatePatternEvent.equals(rule.getPatternEventControl("activate").getPatternEvent())) {
-				foundRules.add(rule);
-			}
-		}
-
-		return foundRules;
-	}
+//	public List<Rule> getRulesByActivatePatternEvent(Event activatePatternEvent) {
+//
+//		List<Rule> foundRules = new ArrayList<>();
+//		for (Rule rule : rules) {
+//			if (rule.getPatternEventControl("activate").getPatternEvent() != null
+//					&& activatePatternEvent.equals(rule.getPatternEventControl("activate").getPatternEvent())) {
+//				foundRules.add(rule);
+//			}
+//		}
+//
+//		return foundRules;
+//	}
 
 	/**
 	 * Adds an event control type at the end of the list of event control types.

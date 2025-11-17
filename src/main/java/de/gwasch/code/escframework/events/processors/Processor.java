@@ -311,6 +311,13 @@ public abstract class Processor<E extends Event> implements Iterable<Processor<E
 		}
 	}
 
+	/**
+	 * Triggers a callback to the preceding processor.
+	 * 
+	 * @param <F>     the event type
+	 * @param event   the event
+	 * @param success indicates if the event processing was successful
+	 */
 	public final static <F extends Event> void callbackGeneric(F event, boolean success) {
 		callbackGeneric(event, success, null);
 	}
@@ -877,6 +884,13 @@ public abstract class Processor<E extends Event> implements Iterable<Processor<E
 		return getClass().getSimpleName() + " (" + getName() + ", " + getId() + ')';
 	}
 
+	/**
+	 * Provides a string which covers handlers and successors of the processor and
+	 * of all successive processors.
+	 * 
+	 * @return a string which covers handlers and successors of the processor and of
+	 *         all successive processors
+	 */
 	public String networkToString() {
 		StringBuffer sb = new StringBuffer();
 		sb.append("Processors: \n");

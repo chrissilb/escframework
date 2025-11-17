@@ -35,8 +35,10 @@ public class Range {
 	}
 
 	/**
-	 * Adds a new event to the range
-	 * @param event
+	 * Adds a new event to the range. If this leads to an exceedance of the range
+	 * the event with the oldest push time gets kicked out.
+	 * 
+	 * @param event the event to add
 	 */
 	public void add(Event event) {
 
@@ -75,7 +77,7 @@ public class Range {
 		}
 	}
 
-	//todo, müsste eigentlich benötigt werden?
+	// todo, müsste eigentlich benötigt werden?
 //	public void cleanUp() {
 //		if (maxAge >= 0) {
 //			long currentTime = System.currentTimeMillis();
@@ -107,6 +109,7 @@ public class Range {
 
 	/**
 	 * Removes the oldest event of the range.
+	 * 
 	 * @return the removed event
 	 */
 	public Event removeOldest() {
@@ -115,6 +118,7 @@ public class Range {
 
 	/**
 	 * Returns the amount of covered events.
+	 * 
 	 * @return the amount of events
 	 */
 	public int getSize() {

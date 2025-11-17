@@ -20,11 +20,11 @@ public abstract class AbstractISState<T extends Enum<T>> extends CompositeState<
 		State<T> ss = new StrivingState<T>(stateType, name, RestrictionType.OFFENSIVE, strivedState);
 		rootState = new StrivingState<T>(stateType, name, ss);
 
-		MaskPair<T> maskset = MaskPool.getInstance().getMaskPair(stateType);
+		MaskPair<T> maskpair = MaskPool.getInstance().getMaskPair(stateType);
 
-		if (maskset != null) {
-			startMask = maskset.getStartMask();
-			stopMask = maskset.getStopMask();
+		if (maskpair != null) {
+			startMask = maskpair.getStartMask();
+			stopMask = maskpair.getStopMask();
 		} else {
 			if (!MaskPool.getInstance().hasMaskPair(stateType)) {
 				MaskPool.getInstance().addMaskPair(stateType);

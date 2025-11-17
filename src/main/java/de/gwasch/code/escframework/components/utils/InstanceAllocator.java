@@ -113,6 +113,7 @@ public class InstanceAllocator {
 				.top();
 		// NOTE: activate() is not called because of no consumers
 
+		System.out.println(invocationPN.networkToString());
 		// configure stub
 		stubOut = new EventOutputStream<>(invocationPN);
 		stubIn = new EventInputStream<>();
@@ -122,16 +123,13 @@ public class InstanceAllocator {
 
 		// configure pattern matcher
 		patternMatcher = new PatternMatcher(patternDispatcher, invocationPN);
-//		invocationPostEventHandler = new InvocationPostEventHandler(invocationPN);
 		invocationPostEventHandler = new InvocationPostEventHandler();
-//		invocationPostEventHandler.setProcessor(invocationPN);
 		patternMatcher.setPostEventListener(invocationPostEventHandler);
 		invocationManager = new InvocationManager();
 		invocationManager.setStreams(stubIn, stubOut);
 
 		InvocationActionManager iam = new InvocationActionManager();
 		patternMatcher.setActionManager(iam);
-//		dispatcher.register(patternMatcher, ReturnEvent.class, stubIn.getEventHandler());
 
 		dispatcher.register(ReturnEvent.class, stubIn.getEventHandler());
 
