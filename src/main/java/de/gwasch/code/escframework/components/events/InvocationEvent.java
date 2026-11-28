@@ -3,6 +3,9 @@ package de.gwasch.code.escframework.components.events;
 import java.lang.reflect.Proxy;
 import java.util.Objects;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import de.gwasch.code.escframework.components.utils.MetaMethod;
 import de.gwasch.code.escframework.components.utils.ProxyWrapper;
 import de.gwasch.code.escframework.components.utils.Skeleton;
@@ -21,6 +24,7 @@ import de.gwasch.code.escframework.events.patterns.PatternMatcher;
  */
 public class InvocationEvent extends AbstractEvent {
 
+	private static final Logger LOG = LoggerFactory.getLogger(InvocationEvent.class);
 	private static final long serialVersionUID = 1L;
 
 	/**
@@ -52,7 +56,7 @@ public class InvocationEvent extends AbstractEvent {
 		setSource(source);
 
 		if (method.getMethod() == null) {
-			System.out.println("InvocationEvent: keine Method: " + method);
+			LOG.warn("InvocationEvent without method: {}", method);
 		}
 
 		assert method.getMethod() != null;
@@ -60,8 +64,8 @@ public class InvocationEvent extends AbstractEvent {
 		if (!method.getMethod().getDeclaringClass().isInterface()
 				&& !Proxy.isProxyClass(method.getMethod().getDeclaringClass())
 				&& !method.getMethod().getDeclaringClass().equals(Object.class)) {
-			System.out.println("InvocationEvent: keine Interface oder Proxy-Method oder Object-Method: "
-					+ method.getMethod().getDeclaringClass());
+			LOG.warn("InvocationEvent method is neither interface, proxy, nor Object method: {}",
+					method.getMethod().getDeclaringClass());
 		}
 
 		this.method = method;

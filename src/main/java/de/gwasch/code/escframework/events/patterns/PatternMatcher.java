@@ -116,7 +116,7 @@ public class PatternMatcher {
 		}
 	}
 
-	private class DefaultActionnManager implements ActionManager {
+	private class DefaultActionManager implements ActionManager {
 
 		public void process(Event actionEvent) {
 			processor.process(actionEvent);
@@ -150,7 +150,7 @@ public class PatternMatcher {
 		this.processor = processor;
 		eventHandler = new EventHandler();
 		postEventHandler = new DefaultPostEventHandler();
-		actionManager = new DefaultActionnManager();
+		actionManager = new DefaultActionManager();
 
 		rules = new ArrayList<>();
 		actionFinishEventRulesMap = new HashMap<>();

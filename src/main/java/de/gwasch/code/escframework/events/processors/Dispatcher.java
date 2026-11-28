@@ -42,23 +42,21 @@ import de.gwasch.code.escframework.events.listeners.StateListener;
  */
 public class Dispatcher<E extends Event> extends Processor<E> {
 
-	private List<EventListener<E>> listeners = null;
-
 	// todo, Laufzeitoptimierung: Listeners im Vorfeld aufbereiten
 
 	private void retrieveListener(Map<Class<? extends Event>, List<EventListener<? extends Event>>> innerMap,
-			Class<?> eventClass) {
+			Class<?> eventClass, List<EventListener<E>> result) {
 
 		if (innerMap.containsKey(eventClass)) {
 			for (EventListener<? extends Event> listener : innerMap.get(eventClass)) {
 				@SuppressWarnings("unchecked")
 				EventListener<E> l = (EventListener<E>) listener;
-				listeners.add(l);
+				result.add(l);
 			}
 		}
 
 		if (eventClass.getSuperclass() != null) {
-			retrieveListener(innerMap, eventClass.getSuperclass());
+			retrieveListener(innerMap, eventClass.getSuperclass(), result);
 		}
 
 		if (eventClass.equals(Event.class)) {
@@ -67,30 +65,30 @@ public class Dispatcher<E extends Event> extends Processor<E> {
 
 		for (Class<?> interfaceClass : eventClass.getInterfaces()) {
 			if (Event.class.isAssignableFrom(interfaceClass)) {
-				retrieveListener(innerMap, interfaceClass);
+				retrieveListener(innerMap, interfaceClass, result);
 			}
 		}
 	}
 
 	private List<EventListener<E>> retrieveListener(E event) {
 
-		listeners = new LinkedList<>();
+		List<EventListener<E>> result = new ArrayList<>();
 		Object source = event.getSource();
 
 		if (eventListenerMap.containsKey(null)) {
 			Map<Class<? extends Event>, List<EventListener<? extends Event>>> innerMap = eventListenerMap.get(null);
-			retrieveListener(innerMap, event.getClass());
+			retrieveListener(innerMap, event.getClass(), result);
 		}
 
 		if (source != null) {
 			if (eventListenerMap.containsKey(source)) {
 				Map<Class<? extends Event>, List<EventListener<? extends Event>>> innerMap = eventListenerMap
 						.get(source);
-				retrieveListener(innerMap, event.getClass());
+				retrieveListener(innerMap, event.getClass(), result);
 			}
 		}
 
-		return listeners;
+		return result;
 	}
 
 	class ProcessHandler implements ProcessListener<E> {
@@ -105,10 +103,10 @@ public class Dispatcher<E extends Event> extends Processor<E> {
 
 			nrActiveEvents++;
 
-			retrieveListener(event);
+			List<EventListener<E>> matchedListeners = retrieveListener(event);
 			boolean forward = true;
 
-			for (EventListener<E> listener : listeners) {
+			for (EventListener<E> listener : matchedListeners) {
 				if (predicateMap.containsKey(listener)) {
 					@SuppressWarnings("unchecked")
 					Predicate<E> predicate = (Predicate<E>) predicateMap.get(listener);
@@ -135,9 +133,9 @@ public class Dispatcher<E extends Event> extends Processor<E> {
 
 			callback(event, success);
 
-			retrieveListener(event);
+			List<EventListener<E>> matchedListeners = retrieveListener(event);
 
-			for (EventListener<E> listener : listeners) {
+			for (EventListener<E> listener : matchedListeners) {
 				listener.onFinish(event, success);
 			}
 
@@ -382,12 +380,11 @@ public class Dispatcher<E extends Event> extends Processor<E> {
 			return;
 		}
 
-		if (listeners.size() == 1) {
-			if (listeners.contains(listener)) {
-				eventListenerMap.remove(eventClass);
+		if (listeners.remove(listener) && listeners.isEmpty()) {
+			innerMap.remove(eventClass);
+			if (innerMap.isEmpty()) {
+				eventListenerMap.remove(source);
 			}
-		} else {
-			listeners.remove(listener);
 		}
 
 	}

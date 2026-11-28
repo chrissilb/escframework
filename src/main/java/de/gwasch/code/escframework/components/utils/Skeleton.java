@@ -4,6 +4,9 @@ import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import de.gwasch.code.escframework.components.events.InvocationEvent;
 import de.gwasch.code.escframework.components.exceptions.InvocationException;
 import de.gwasch.code.escframework.components.exceptions.NullExpansionException;
@@ -16,6 +19,8 @@ import de.gwasch.code.escframework.events.listeners.EventListener;
  * feedback via {@code ReturnEvent}.
  */
 public class Skeleton {
+
+	private static final Logger LOG = LoggerFactory.getLogger(Skeleton.class);
 
 	private abstract class Invocation {
 
@@ -152,8 +157,7 @@ public class Skeleton {
 
 				invokeAsterisks(invocation, AsteriskType.AFTER_ALL);
 			} catch (Exception e) {
-				System.out.println("Skeleton: Exception");
-				e.printStackTrace();
+				LOG.debug("Skeleton caught exception during invocation", e);
 				if (invocation == null) {
 					invocation = new MethodInvocation(event, event.getMethod().getMethod(), component);
 				}

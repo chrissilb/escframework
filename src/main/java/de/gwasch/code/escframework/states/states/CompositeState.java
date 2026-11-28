@@ -3,7 +3,7 @@ package de.gwasch.code.escframework.states.states;
 import de.gwasch.code.escframework.events.listeners.EventListener;
 import de.gwasch.code.escframework.states.events.TransitionEvent;
 import de.gwasch.code.escframework.states.listeners.ActivityHandler;
-import de.gwasch.code.escframework.states.transistionmodes.TransitionMode;
+import de.gwasch.code.escframework.states.transitionmodes.TransitionMode;
 
 /**
  * A {@code CompositeState} delegates all {@code State} methods to

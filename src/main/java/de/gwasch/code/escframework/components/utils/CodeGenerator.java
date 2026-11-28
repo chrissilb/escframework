@@ -20,6 +20,8 @@ import java.util.Set;
 import java.util.TreeSet;
 
 import org.reflections.Reflections;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.github.javaparser.JavaParser;
 import com.github.javaparser.ParseResult;
@@ -77,6 +79,8 @@ import de.gwasch.code.escframework.components.exceptions.InvalidTypeException;
  * </ul>
  */
 public class CodeGenerator {
+	
+	private static final Logger LOG = LoggerFactory.getLogger(CodeGenerator.class);
 	
 	private static class GenType {
 		private StringBuffer sbHeader;
@@ -735,10 +739,10 @@ public class CodeGenerator {
 		targetRoot.saveAll();
 		
 		if (classes.size() == 0) {
-			System.out.println("Nothing to generate. 0 components found below package '" + basePackageName + "'.");
+			LOG.info("Nothing to generate. 0 components found below package '{}'.", basePackageName);
 		}
 		else {
-			System.out.println(classes.size() + " components found below package '" + basePackageName + "'. Corresponding interfaces successfully generated.");
+			LOG.info("{} components found below package '{}'. Corresponding interfaces successfully generated.", classes.size(), basePackageName);
 		}
 	}
 	

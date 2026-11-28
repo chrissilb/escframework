@@ -20,7 +20,7 @@ public class LocalRegistry {
 	 *
 	 * @return the singleton instance
 	 */
-	public static LocalRegistry getInstance() {
+	public static synchronized LocalRegistry getInstance() {
 		if (theInstance == null) {
 			theInstance = new LocalRegistry();
 		}

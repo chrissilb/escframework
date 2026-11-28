@@ -1,5 +1,8 @@
 package de.gwasch.code.escframework.node;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import de.gwasch.code.escframework.events.listeners.EventAdapter;
 import de.gwasch.code.escframework.node.model.Component;
 import de.gwasch.code.escframework.node.model.Dependency;
@@ -11,13 +14,15 @@ import de.gwasch.code.escframework.states.listeners.ActivityHandler;
 import de.gwasch.code.escframework.states.states.ISState;
 import de.gwasch.code.escframework.states.states.SimpleState;
 import de.gwasch.code.escframework.states.states.SwitchedState;
-import de.gwasch.code.escframework.states.transistionmodes.SequentialTransitionMode;
+import de.gwasch.code.escframework.states.transitionmodes.SequentialTransitionMode;
 
 /**
  * Manages the lifecycle, error state, parameters, and dependencies of a local
  * {@link IComponent} instance described by a {@link Component} model.
  */
 public class ComponentManager implements IComponentManager {
+
+	private static final Logger LOG = LoggerFactory.getLogger(ComponentManager.class);
 
 	// todo, TransitionListener und TransitionHandler generieren mit Methoden für
 	// die verschiedenen Transitionen
@@ -30,7 +35,7 @@ public class ComponentManager implements IComponentManager {
 	class LifecycleEventHandler extends EventAdapter<TransitionEvent<LifecycleState>> {
 
 		public boolean onProcess(TransitionEvent<LifecycleState> event) {
-			System.out.println(model.getName() + " transitions from " + event.getOldValue() + " to " + event.getNewValue());
+			LOG.info("{} transitions from {} to {}", model.getName(), event.getOldValue(), event.getNewValue());
 
 //			if (event.getNewValue() == LifecycleState.Initialized) {
 //				errorState.setValue(ErrorState.Failed);
@@ -226,7 +231,7 @@ public class ComponentManager implements IComponentManager {
 			Class<IComponent> cls = (Class<IComponent>)Class.forName(model.getQualifiedSource());
 			component = cls.getDeclaredConstructor().newInstance();
 		} catch (Exception e) {
-			e.printStackTrace();
+			LOG.error("Failed to create component {}", model.getQualifiedSource(), e);
 			errorState.setValue(ErrorState.Failed);
 		}
 	}

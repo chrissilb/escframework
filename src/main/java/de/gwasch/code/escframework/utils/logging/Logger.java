@@ -1,13 +1,17 @@
 package de.gwasch.code.escframework.utils.logging;
 
+import org.slf4j.LoggerFactory;
+
 import de.gwasch.code.escframework.events.events.Event;
 import de.gwasch.code.escframework.events.processors.Processor;
 
 /**
- * A {@code Logger} prints strings to the standard output stream
- * ({@code System.out}) if it is accepted by {@link #filters}.
+ * A {@code Logger} forwards messages to SLF4J at debug level if they are
+ * accepted by {@link #filters}.
  */
 public class Logger {
+
+	private static final org.slf4j.Logger SLF4J_LOGGER = LoggerFactory.getLogger(Logger.class);
 
 	private Logger() {	
 	}
@@ -33,7 +37,7 @@ public class Logger {
 				return;
 		}
 
-		System.out.println(message);
+		SLF4J_LOGGER.debug(message);
 	}
 
 	/**

@@ -42,6 +42,8 @@ import de.gwasch.code.escframework.utils.logging.Logger;
  */
 public class Scheduler<E extends Event> extends Processor<E> {
 
+	private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(Scheduler.class);
+
 	class CallbackHandler implements CallbackListener<E> {
 
 		private int successorIndex;
@@ -492,8 +494,7 @@ public class Scheduler<E extends Event> extends Processor<E> {
 
 			if (index < activeEvents.size() && cancelEvents[index] == false) {
 				Logger.log("schedule: " + activeEvents.get(index) + " suppressed.", Scheduler.this, queue.peek());
-				System.out.println(
-						getName() + " schedule: " + activeEvents.get(index) + " suppressed by " + queue.peek() + ".");
+				LOG.debug("{} schedule: {} suppressed by {}.", getName(), activeEvents.get(index), queue.peek());
 				suppressEvents[index] = true;
 				forwardCancel(index, new CancelEvent());
 			}

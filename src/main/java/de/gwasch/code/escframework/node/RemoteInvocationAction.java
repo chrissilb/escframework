@@ -2,6 +2,9 @@ package de.gwasch.code.escframework.node;
 
 import java.io.IOException;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import de.gwasch.code.escframework.components.events.InvocationEvent;
 import de.gwasch.code.escframework.components.events.ReturnEvent;
 import de.gwasch.code.escframework.components.utils.InstanceAllocator;
@@ -13,6 +16,7 @@ import de.gwasch.code.escframework.events.events.AbstractAction;
  */
 public class RemoteInvocationAction extends AbstractAction {
 
+	private static final Logger LOG = LoggerFactory.getLogger(RemoteInvocationAction.class);
 	private static final long serialVersionUID = 1L;
 	/**
 	 * The remote action used to transmit the return event back to the caller.
@@ -58,7 +62,7 @@ public class RemoteInvocationAction extends AbstractAction {
 		try {
 			remoteAction.sendMessage(re);
 		} catch (IOException e) {
-			e.printStackTrace();
+			LOG.error("Failed to send remote return event", e);
 		}
 		return true;
 	}

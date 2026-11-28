@@ -30,7 +30,7 @@ public class NodeManager {
 	 *
 	 * @return the singleton instance
 	 */
-	public static NodeManager getInstance() {
+	public static synchronized NodeManager getInstance() {
 		if (theInstance == null) {
 			theInstance = new NodeManager();
 		}

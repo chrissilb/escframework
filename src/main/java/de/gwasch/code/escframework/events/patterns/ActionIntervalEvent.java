@@ -2,6 +2,9 @@ package de.gwasch.code.escframework.events.patterns;
 
 import java.util.Random;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import de.gwasch.code.escframework.events.events.AbstractEvent;
 import de.gwasch.code.escframework.events.utils.TimeUtil;
 
@@ -19,7 +22,9 @@ import de.gwasch.code.escframework.events.utils.TimeUtil;
  * to be able to cancel or suspend it if needed. 
  */
 public class ActionIntervalEvent extends AbstractEvent {
-	
+
+	private static final Logger LOG = LoggerFactory.getLogger(ActionIntervalEvent.class);
+
 	/**
 	 * The rule associated with this action interval event.
 	 */
@@ -61,7 +66,7 @@ public class ActionIntervalEvent extends AbstractEvent {
 			setPushTime(rule.getLastEvent().getPushTime() + interval);
 		}
 		else {
-			System.out.println("ActionIntervalEvent: hier");
+			LOG.debug("Initializing ActionIntervalEvent pushTime using current time offset for rule {}", rule);
 			TimeUtil.setPushTime(this, interval);
 		}
 	}

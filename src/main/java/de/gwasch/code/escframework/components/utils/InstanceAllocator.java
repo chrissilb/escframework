@@ -15,6 +15,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import de.gwasch.code.escframework.components.annotations.After;
 import de.gwasch.code.escframework.components.annotations.Asterisk;
 import de.gwasch.code.escframework.components.annotations.Base;
@@ -66,6 +69,8 @@ import de.gwasch.code.escframework.utils.gapsort.GapSorter;
  */
 public class InstanceAllocator {
 
+	private static final Logger LOG = LoggerFactory.getLogger(InstanceAllocator.class);
+
 	private static class InvocationActionManager implements ActionManager {
 
 		public void process(Event event) {
@@ -112,7 +117,7 @@ public class InstanceAllocator {
 				.top();
 		// NOTE: activate() is not called because of no consumers
 
-		System.out.println(invocationPN.networkToString());
+		LOG.debug("{}", invocationPN.networkToString());
 		// configure stub
 		EventOutputStream<InvocationEvent> stubOut = new EventOutputStream<>(invocationPN);
 		EventInputStream<ReturnEvent> stubIn = new EventInputStream<>();
@@ -410,7 +415,7 @@ public class InstanceAllocator {
 			if (!isSorted(metatype.getExtensions())) {
 
 				for (MetaType ext : metatype.getExtensions()) {
-					System.out.println(ext.getInterfaceType());
+					LOG.warn("Unsorted extension type: {}", ext.getInterfaceType());
 				}
 
 				throw new InvalidTypeException(interfacetype);

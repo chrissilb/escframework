@@ -6,6 +6,7 @@ import java.util.Map;
 import de.gwasch.code.escframework.node.IComponentManager;
 import de.gwasch.code.escframework.node.NodeManager;
 import de.gwasch.code.escframework.node.exceptions.RemoteException;
+import de.gwasch.code.escframework.node.model.Node;
 
 /**
  * Singleton registry that routes component lookups between {@link LocalRegistry}
@@ -22,7 +23,7 @@ public class GlobalRegistry {
 	 *
 	 * @return the singleton instance
 	 */
-	public static GlobalRegistry getInstance() {
+	public static synchronized GlobalRegistry getInstance() {
 		if (theInstance == null) {
 			theInstance = new GlobalRegistry();
 		}
@@ -53,19 +54,27 @@ public class GlobalRegistry {
 	 * @throws RemoteException if querying the remote registry fails
 	 */
 	public IComponentManager find(String name) throws RemoteException {
-		
+		if (name == null) {
+			return null;
+		}
 		
 		int dotIndex = name.lastIndexOf('.');
+		if (dotIndex <= 0) {
+			return null;
+		}
+		
 		String prefix = name.substring(0, dotIndex);
 		
-		String localName = NodeManager.getInstance().getNode().getName();
-		if (prefix.equals(localName)) {
-			IComponentManager cm = LocalRegistry.getInstance().find(name);
-			return cm;
+		Node node = NodeManager.getInstance().getNode();
+		if (node != null && prefix.equals(node.getName())) {
+			return LocalRegistry.getInstance().find(name);
 		}
 			
 		RemoteRegistry rr = remoteRegistries.get(prefix);
-		IComponentManager cm = rr.find(name);
-		return cm;
+		if (rr == null) {
+			return null;
+		}
+		
+		return rr.find(name);
 	}
 }

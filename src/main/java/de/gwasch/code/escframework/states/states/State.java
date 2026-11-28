@@ -8,8 +8,8 @@ import de.gwasch.code.escframework.events.processors.Scheduler;
 import de.gwasch.code.escframework.events.utils.PNBuilder;
 import de.gwasch.code.escframework.states.events.TransitionEvent;
 import de.gwasch.code.escframework.states.listeners.ActivityHandler;
-import de.gwasch.code.escframework.states.transistionmodes.DirectTransitionMode;
-import de.gwasch.code.escframework.states.transistionmodes.TransitionMode;
+import de.gwasch.code.escframework.states.transitionmodes.DirectTransitionMode;
+import de.gwasch.code.escframework.states.transitionmodes.TransitionMode;
 import de.gwasch.code.escframework.states.utils.TypeUtil;
 
 /**
@@ -103,7 +103,7 @@ public abstract class State<T> {
 	 * @param listener the listener instance
 	 */
 	public void unregisterAnyTransitionListener(EventListener<TransitionEvent<?>> listener) {
-		eventDispatcher.unregister(this, transitionEventClass, listener);
+		eventDispatcher.unregister(this, anyTransitionEventClass, listener);
 	}
 
 	/**
