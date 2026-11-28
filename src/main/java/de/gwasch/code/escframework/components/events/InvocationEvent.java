@@ -21,6 +21,8 @@ import de.gwasch.code.escframework.events.patterns.PatternMatcher;
  */
 public class InvocationEvent extends AbstractEvent {
 
+	private static final long serialVersionUID = 1L;
+
 	private MetaMethod method;
 	private Object[] args;
 

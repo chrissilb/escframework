@@ -51,8 +51,12 @@ public class InvocationManager {
 	 */
 	public Object invoke(Object service, InvocationEvent invocationEvent) {
 
-		Object retval = null;
-		Throwable throwable = null;
+		ReturnEvent re = pureInvoke(service, invocationEvent);
+		throwThrowable(re.getThrowable());
+		return re.getReturnValue();
+	}
+	
+	public ReturnEvent pureInvoke(Object service, InvocationEvent invocationEvent) {
 
 		if (service != null) {
 			ServiceStack.push(service);
@@ -61,16 +65,13 @@ public class InvocationManager {
 		out.writeEvent(invocationEvent);
 
 		ReturnEvent re = in.readEvent();
-		retval = re.getReturnValue();
-		throwable = re.getThrowable();
 
 		if (service != null) {
 			Object obj = ServiceStack.poll();
 			assert service == obj;
 		}
 
-		throwThrowable(throwable);
-		return retval;
+		return re;
 	}
 
 	static void throwThrowable(Throwable throwable) {

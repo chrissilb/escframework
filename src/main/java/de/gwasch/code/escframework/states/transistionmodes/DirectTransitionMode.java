@@ -19,7 +19,7 @@ public class DirectTransitionMode<T> implements TransitionMode<T> {
 	/**
 	 * Returns {@code target}.
 	 */
-	public T singleTransition(T target, T current) {
-		return target;
+	public T singleTransition(T targetValue, T currentValue) {
+		return targetValue;
 	}
 }

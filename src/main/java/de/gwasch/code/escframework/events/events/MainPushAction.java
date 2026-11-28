@@ -86,6 +86,8 @@ import de.gwasch.code.escframework.events.processors.ManagedThread;
  */
 public class MainPushAction extends AbstractPushAction {
 
+	private static final long serialVersionUID = 1L;
+	
 	private BlockingQueue<Runnable> queue;
 
 	/**

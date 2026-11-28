@@ -10,9 +10,9 @@ public interface ActivityHandler<T> {
 	
 	/**
 	 * Accepts the transition or not
-	 * @param newValue the new {@code State} value
-	 * @param oldValue the old {@code State} value
+	 * @param targetValue the new {@code State} value
+	 * @param currentValue the old {@code State} value
 	 * @return {@code true} if transition is accepted; otherwise {@code false}
 	 */
-	boolean activity(T newValue, T oldValue);
+	boolean activity(T targetValue, T currentValue);
 }

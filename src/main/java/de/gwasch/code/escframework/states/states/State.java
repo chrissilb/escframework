@@ -13,7 +13,7 @@ import de.gwasch.code.escframework.states.transistionmodes.TransitionMode;
 import de.gwasch.code.escframework.states.utils.TypeUtil;
 
 /**
- * {@code State} is the main class of all states. All states communicate via
+ * {@code State} is the root class of all states. All states communicate via
  * their common state processor network. A State allows a transition listener to
  * get informed about state value changes. Such a listener might be dependent on
  * a specific value type or not. Furthermore, an activity handler can be

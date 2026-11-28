@@ -7,6 +7,8 @@ import de.gwasch.code.escframework.events.events.AbstractEvent;
  */
 public class ReturnEvent extends AbstractEvent {
 
+	private static final long serialVersionUID = 1L;
+
 	private InvocationEvent invocationEvent;
 	private Object returnValue;
 	private Throwable throwable;

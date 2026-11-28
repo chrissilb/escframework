@@ -1,4 +1,5 @@
 package de.gwasch.code.escframework.events.events;
+import java.io.Serializable;
 import java.util.Queue;
 
 import de.gwasch.code.escframework.events.processors.Dispatcher;
@@ -6,7 +7,7 @@ import de.gwasch.code.escframework.events.processors.Dispatcher;
 /**
  * {@code Event} is the main interface of all events.
  */
-public interface Event extends Comparable<Event>, Cloneable {
+public interface Event extends Comparable<Event>, Cloneable, Serializable {
 	
 	/**
 	 * Returns the event Identifier.

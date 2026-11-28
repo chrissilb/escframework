@@ -86,9 +86,8 @@ public class InstanceAllocator {
 	private static Processor<TimerAction<Event>> timerPN;
 	private static Processor<Event> invocationPN;
 
-	private static EventOutputStream<InvocationEvent> stubOut;
-	private static EventInputStream<ReturnEvent> stubIn;
-//	private static EventOutputStream<ReturnEvent> skeletonOut;
+//	private static EventOutputStream<InvocationEvent> stubOut;
+//	private static EventInputStream<ReturnEvent> stubIn;
 	private static InvocationPostEventHandler invocationPostEventHandler;
 	private static InvocationManager invocationManager;
 	private static Dispatcher<Event> dispatcher;
@@ -115,8 +114,8 @@ public class InstanceAllocator {
 
 		System.out.println(invocationPN.networkToString());
 		// configure stub
-		stubOut = new EventOutputStream<>(invocationPN);
-		stubIn = new EventInputStream<>();
+		EventOutputStream<InvocationEvent> stubOut = new EventOutputStream<>(invocationPN);
+		EventInputStream<ReturnEvent> stubIn = new EventInputStream<>();
 
 		// configure skeleton
 //		skeletonOut = new EventOutputStream<>(invocationPN);
@@ -188,7 +187,7 @@ public class InstanceAllocator {
 	 * 
 	 * @return the invocation manager
 	 */
-	static InvocationManager getInvocationManager() {
+	public static InvocationManager getInvocationManager() {
 		return invocationManager;
 	}
 

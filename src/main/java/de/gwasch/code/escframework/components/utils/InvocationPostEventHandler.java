@@ -34,7 +34,6 @@ public class InvocationPostEventHandler implements PostEventListener {
 				InvocationEvent ie = (InvocationEvent) event;
 
 				ReturnEvent re = new ReturnEvent(source, ie, returnValue, throwable);
-//				processor.process(re);
 				InstanceAllocator.getInvocationPN().process(re);
 			}
 		} else {

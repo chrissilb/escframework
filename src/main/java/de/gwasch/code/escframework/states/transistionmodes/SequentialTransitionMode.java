@@ -18,19 +18,19 @@ public class SequentialTransitionMode<T extends Enum<T>> implements TransitionMo
 	}
 	
 	/**
-	 * Returns the next higher or lower {@code enum} value to reach the {@code target} value based on the {@code current} value.
+	 * Returns the next higher or lower {@code enum} value to reach the {@code targetValue} based on the {@code currentValue}.
 	 */
-	public T singleTransition(T target, T current) {
-		int r = current.compareTo(target);
+	public T singleTransition(T targetValue, T currentValue) {
+		int r = currentValue.compareTo(targetValue);
 
 		if (r < 0) {
-			return EnumUtil.increment(current);
+			return EnumUtil.increment(currentValue);
 		}
 
 		if (r > 0) {
-			return EnumUtil.decrement(current);
+			return EnumUtil.decrement(currentValue);
 		}
 
-		return current;
+		return currentValue;
 	}
 }

@@ -12,9 +12,9 @@ public interface TransitionMode<T> {
 	/**
 	 * Returns the next state value.
 	 * 
-	 * @param target the target value set requested for a {@code State}
-	 * @param current the current value of a {@code State}
+	 * @param targetValue the target value set requested for a {@code State}
+	 * @param currentValue the current value of a {@code State}
 	 * @return the next state value
 	 */
-	T singleTransition(T target, T current);
+	T singleTransition(T targetValue, T currentValue);
 }

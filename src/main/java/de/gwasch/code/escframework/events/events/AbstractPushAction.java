@@ -6,6 +6,8 @@ package de.gwasch.code.escframework.events.events;
  */
 public abstract class AbstractPushAction extends AbstractAction implements PushAction {
 
+	private static final long serialVersionUID = 1L;
+	
 	private Action action;
 	
 	protected AbstractPushAction() {
