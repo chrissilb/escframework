@@ -283,8 +283,12 @@ public class GeneralRule extends Rule {
 		processAction(actionEvent);
 	}
 
-	// NOTE: method can be overridden to decide if or if no actionEvent shall be
-	// sent.
+	/**
+	 * Dispatches the action event through the pattern matcher's action manager.
+	 * Subclasses may override this method to suppress or customize action execution.
+	 *
+	 * @param actionEvent the action event to process
+	 */
 	protected void processAction(Event actionEvent) {
 		assert actionEvent != null;
 //		getPatternMatcher().getProcessor().process(actionEvent);
@@ -303,6 +307,10 @@ public class GeneralRule extends Rule {
 		}
 	}
 
+	/**
+	 * Handles a suspend event by suspending pending interval events and unregistering
+	 * any action finish listener.
+	 */
 	protected void onSuspendEvent() {
 		setRuleMode(RuleMode.SUSPENDED);
 
@@ -322,6 +330,10 @@ public class GeneralRule extends Rule {
 		setLastEvent(null);
 	}
 
+	/**
+	 * Handles a resume event by resuming suspended interval events or re-evaluating
+	 * self-triggered actions.
+	 */
 	protected void onResumeEvent() {
 		setRuleMode(RuleMode.ACTIVE);
 
@@ -337,6 +349,10 @@ public class GeneralRule extends Rule {
 		}
 	}
 
+	/**
+	 * Handles a deactivate event by resetting rule state, cancelling active interval
+	 * events, and unregistering action finish listeners.
+	 */
 	protected void onDeactivateEvent() {
 
 		setRuleMode(RuleMode.INACTIVE);

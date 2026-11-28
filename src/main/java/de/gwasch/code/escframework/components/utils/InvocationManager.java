@@ -56,6 +56,15 @@ public class InvocationManager {
 		return re.getReturnValue();
 	}
 	
+	/**
+	 * Triggers an invocation event and returns the resulting {@link ReturnEvent}
+	 * without unwrapping its throwable or return value.
+	 *
+	 * @param service         the proxy of a service if it is the entry component of
+	 *                        a service, or {@code null} for internal delegation
+	 * @param invocationEvent the invocation event to send
+	 * @return the corresponding {@link ReturnEvent}
+	 */
 	public ReturnEvent pureInvoke(Object service, InvocationEvent invocationEvent) {
 
 		if (service != null) {

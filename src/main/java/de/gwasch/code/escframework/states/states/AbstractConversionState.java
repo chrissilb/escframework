@@ -24,6 +24,13 @@ public abstract class AbstractConversionState<T, U> extends State<T> {
 	private State<U> paramState;
 	private TransitionHandler transitionHandler;
 
+	/**
+	 * Constructs an {@code AbstractConversionState}.
+	 *
+	 * @param stateType  the type of the target state values
+	 * @param name       the state name
+	 * @param paramState the source parameter state to convert from
+	 */
 	protected AbstractConversionState(Class<T> stateType, String name, State<U> paramState) {
 		super(stateType, name);
 
@@ -55,5 +62,10 @@ public abstract class AbstractConversionState<T, U> extends State<T> {
 		paramState.registerTransitionListener(transitionHandler);
 	}
 
+	/**
+	 * Recomputes the converted target state value from the given source value.
+	 *
+	 * @param paramValue the current value of the source parameter state
+	 */
 	protected abstract void updateValue(U paramValue);
 }

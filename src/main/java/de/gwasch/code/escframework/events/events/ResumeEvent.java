@@ -5,6 +5,9 @@ package de.gwasch.code.escframework.events.events;
  */
 public class ResumeEvent extends AbstractEvent {
 	
+	/**
+	 * Pattern event matching events to resume, or {@code null} to resume all events.
+	 */
 	private Event patternEvent;
 	
 	/**

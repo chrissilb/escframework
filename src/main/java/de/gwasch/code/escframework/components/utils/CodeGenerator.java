@@ -194,6 +194,13 @@ public class CodeGenerator {
 		this(Path.of(sourceFolder), basePackageName, Path.of(targetFolder));
 	}
 	
+	/**
+	 * Derives the generated interface name from a component implementation type name.
+	 *
+	 * @param implTypeName the fully qualified implementation type name ending with {@code Impl}
+	 * @return the derived fully qualified interface name
+	 * @throws InvalidTypeException if {@code implTypeName} does not end with {@code Impl}
+	 */
 	protected String getInterfaceName(String implTypeName) {
 		if (!implTypeName.endsWith("Impl")) {
 			throw new InvalidTypeException(implTypeName);

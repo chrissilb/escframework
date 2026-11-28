@@ -16,12 +16,34 @@ import de.gwasch.code.escframework.node.model.Param;
 import de.gwasch.code.escframework.node.model.Registry;
 import de.gwasch.code.escframework.states.states.DependencyType;
 
+/**
+ * XML parser that reads node configuration files (default {@code node.xml})
+ * into {@link Node} model graphs.
+ */
 public class NodeParser {
 
+	private NodeParser() {
+	}
+
+	/**
+	 * Parses the default {@code node.xml} configuration file in the working directory.
+	 *
+	 * @return the parsed {@link Node} model
+	 * @throws JDOMException if XML parsing fails
+	 * @throws IOException   if reading the configuration file fails
+	 */
 	public static Node parse() throws JDOMException, IOException {
 		return parse("node.xml");
 	}
 	
+	/**
+	 * Parses the specified XML node configuration file.
+	 *
+	 * @param fileName the path to the XML configuration file
+	 * @return the parsed {@link Node} model
+	 * @throws JDOMException if XML parsing fails
+	 * @throws IOException   if reading the configuration file fails
+	 */
 	public static Node parse(String fileName) throws JDOMException, IOException {
 		
 		SAXBuilder builder = new SAXBuilder();

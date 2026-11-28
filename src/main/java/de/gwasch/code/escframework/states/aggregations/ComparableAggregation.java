@@ -12,10 +12,17 @@ public abstract class ComparableAggregation<T extends Comparable<T>> implements 
  
 	private List<T> list;
 
+	/**
+	 * Constructs an empty {@code ComparableAggregation}.
+	 */
 	protected ComparableAggregation() {
 		list = new ArrayList<T>();
     }
 	
+	/**
+	 * Returns the list of aggregated child values.
+	 * @return the list of child values
+	 */
 	protected List<T> getList() {
 		return list;
 	}

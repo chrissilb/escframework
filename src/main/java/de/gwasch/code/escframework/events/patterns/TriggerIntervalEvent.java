@@ -26,6 +26,9 @@ import de.gwasch.code.escframework.events.utils.TimeUtil;
  */
 public class TriggerIntervalEvent extends AbstractEvent {
 
+	/**
+	 * The rule associated with this trigger interval event.
+	 */
 	private Rule rule;
 
 	/**

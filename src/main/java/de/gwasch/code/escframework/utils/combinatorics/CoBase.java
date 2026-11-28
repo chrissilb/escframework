@@ -8,8 +8,17 @@ import java.util.Iterator;
 public abstract class CoBase implements Iterable<int[]> {
 
 	private int offset;
+	/**
+	 * Number of available values.
+	 */
 	protected int n;
+	/**
+	 * Number of selected values.
+	 */
 	protected int k;
+	/**
+	 * Indicates whether drawing is performed with replacement.
+	 */
 	protected boolean withReplacement;
 
 	/**
@@ -39,8 +48,9 @@ public abstract class CoBase implements Iterable<int[]> {
 	/**
 	 * Constructs a {@code CoBase} instance. The offset (first value) is 0.
 	 * 
-	 * @param n Number of values
-	 * @param k Number of selected values
+	 * @param n               Number of values
+	 * @param k               Number of selected values
+	 * @param withReplacement Defines if the drawing is with replacement
 	 */
 	protected CoBase(int n, int k, boolean withReplacement) {
 		this(n, k, 0, withReplacement);
@@ -96,12 +106,21 @@ public abstract class CoBase implements Iterable<int[]> {
 	 */
 	public abstract Iterator<int[]> iterator();
 
+	/**
+	 * Base iterator implementation for generating combinatoric index tuples.
+	 */
 	protected abstract class CoIterator implements Iterator<int[]> {
 
+		/**
+		 * Current index combination prior to applying {@link #offset}.
+		 */
 		protected int[] list;
 		private int[] outList;
 		private boolean hasLookup;
 
+		/**
+		 * Initializes the combinatoric iterator state.
+		 */
 		protected CoIterator() {
 			hasLookup = true;
 
@@ -142,6 +161,11 @@ public abstract class CoBase implements Iterable<int[]> {
 			throw new UnsupportedOperationException();
 		}
 
+		/**
+		 * Advances {@link #list} to the next combination if available.
+		 *
+		 * @return {@code true} if another combination was produced
+		 */
 		protected abstract boolean doNext();
 	}
 }

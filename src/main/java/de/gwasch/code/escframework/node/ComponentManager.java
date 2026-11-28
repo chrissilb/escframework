@@ -13,6 +13,10 @@ import de.gwasch.code.escframework.states.states.SimpleState;
 import de.gwasch.code.escframework.states.states.SwitchedState;
 import de.gwasch.code.escframework.states.transistionmodes.SequentialTransitionMode;
 
+/**
+ * Manages the lifecycle, error state, parameters, and dependencies of a local
+ * {@link IComponent} instance described by a {@link Component} model.
+ */
 public class ComponentManager implements IComponentManager {
 
 	// todo, TransitionListener und TransitionHandler generieren mit Methoden für
@@ -100,6 +104,12 @@ public class ComponentManager implements IComponentManager {
 	private Component model;
 	private IComponent component; // die Komponenten-Instanz...
 
+	/**
+	 * Constructs a {@code ComponentManager} for the given component model and
+	 * initializes its lifecycle and error states.
+	 *
+	 * @param componentModel the component configuration model
+	 */
 	public ComponentManager(Component componentModel) {
 
 		this.model = componentModel;
@@ -121,26 +131,55 @@ public class ComponentManager implements IComponentManager {
 //        availabilityIndicator.registerTransitionListener(new AvailabilityEventHandler());
 	}
 	
+	/**
+	 * Returns the integrated strived lifecycle state of the managed component.
+	 *
+	 * @return the lifecycle state
+	 */
 	public ISState<LifecycleState> getLifecycleState() {
 		return lifecycleState;
 	}
 
+	/**
+	 * Returns the error state of the managed component.
+	 *
+	 * @return the error state
+	 */
 	public SimpleState<ErrorState> getErrorState() {
 		return errorState;
 	}
 
+	/**
+	 * Returns the availability indicator state of the managed component.
+	 *
+	 * @return the availability indicator state
+	 */
 	public SwitchedState<Double> getAvailabilityIndicator() {
 		return availabilityIndicator;
 	}
 
+	/**
+	 * Returns the component configuration model.
+	 *
+	 * @return the component model
+	 */
 	public Component getModel() {
 		return model;
 	}
 	
+	/**
+	 * Returns the managed component instance, or {@code null} if not yet created.
+	 *
+	 * @return the component instance
+	 */
 	public IComponent getComponent() {
 		return component;
 	}
 
+	/**
+	 * Resolves all declared dependencies of the component model against the
+	 * {@link GlobalRegistry}.
+	 */
 	public void resolveDependencies() {
 		
 		for (Dependency dependency : model.getDependencies()) {
@@ -148,6 +187,11 @@ public class ComponentManager implements IComponentManager {
 		}
 	}
 	
+	/**
+	 * Resolves a single dependency and registers it on the lifecycle state.
+	 *
+	 * @param dependency the dependency model to resolve
+	 */
 	public void resolveDependency(Dependency dependency) {
 		String ref = dependency.getQualifiedRef();
 		IComponentManager refCM = GlobalRegistry.getInstance().find(ref);
@@ -160,14 +204,23 @@ public class ComponentManager implements IComponentManager {
 //        lifecycleState.removeDependency(cm.lifecycleState);
 //    }
 
+	/**
+	 * Transitions the managed component toward {@link LifecycleState#Active}.
+	 */
 	public void start() {
 		lifecycleState.setValue(LifecycleState.Active);
 	}
 
+	/**
+	 * Transitions the managed component back toward {@link LifecycleState#Deployed}.
+	 */
 	public void stop() {
 		lifecycleState.setValue(LifecycleState.Deployed);
 	}
 
+	/**
+	 * Instantiates the managed {@link IComponent} implementation class via reflection.
+	 */
 	public void create() {
 		try {
 			Class<IComponent> cls = (Class<IComponent>)Class.forName(model.getQualifiedSource());
@@ -178,6 +231,10 @@ public class ComponentManager implements IComponentManager {
 		}
 	}
 
+	/**
+	 * Applies configured parameters from the model and invokes
+	 * {@link IComponent#initialize()}.
+	 */
 	public void initialize() {
 		
 		for (Param param : model.getParams()) {
@@ -187,6 +244,10 @@ public class ComponentManager implements IComponentManager {
 		component.initialize();
 	}
 
+	/**
+	 * Injects resolved dependency instances and invokes
+	 * {@link IComponent#activate()}.
+	 */
 	public void activate() {
 		
 		for (Dependency dependency : model.getDependencies()) {
@@ -198,10 +259,16 @@ public class ComponentManager implements IComponentManager {
 		component.activate();
 	}
 
+	/**
+	 * Invokes {@link IComponent#deactivate()} on the managed component.
+	 */
 	public void deactivate() {
 		component.deactivate();
 	}
 
+	/**
+	 * Invokes {@link IComponent#deinitialize()} on the managed component.
+	 */
 	public void deinitialize() {
 		component.deinitialize();
 	}

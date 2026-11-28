@@ -17,7 +17,13 @@ import de.gwasch.code.escframework.events.utils.TimerFactory;
  */
 public class TimerAction<E extends Event> extends AbstractAction {
 
+	/**
+	 * Condition used to await or cancel the timer delay.
+	 */
 	private Condition condition;
+	/**
+	 * The target event scheduled for its push time.
+	 */
 	private final E event;
 
 	/**

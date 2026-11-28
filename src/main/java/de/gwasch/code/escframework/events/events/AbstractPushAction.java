@@ -8,12 +8,23 @@ public abstract class AbstractPushAction extends AbstractAction implements PushA
 
 	private static final long serialVersionUID = 1L;
 	
+	/**
+	 * The action carried by this push action.
+	 */
 	private Action action;
 	
+	/**
+	 * Constructs an empty {@code AbstractPushAction} without an initial action.
+	 */
 	protected AbstractPushAction() {
 		this(null);
 	}
 	
+	/**
+	 * Constructs an {@code AbstractPushAction} wrapping the given {@link Action}.
+	 *
+	 * @param action the action to wrap
+	 */
 	protected AbstractPushAction(Action action) {
 		this.action = action;
 	}

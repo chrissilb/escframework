@@ -11,14 +11,38 @@ import java.util.Stack;
  */
 public abstract class AbstractEvent implements Event {
 
+	/**
+	 * The unique identifier of this event.
+	 */
 	private int id;
+	/**
+	 * The timestamp when this event entered the processor network.
+	 */
 	private long pushTime;
+	/**
+	 * The timestamp when this event left the processor network.
+	 */
 	private long popTime;
+	/**
+	 * The source object that originated this event.
+	 */
 	private Object source;
+	/**
+	 * Queue of causal events associated with this event.
+	 */
 	private Queue<Event> causes;
+	/**
+	 * Stack of callbacks registered along the processor chain.
+	 */
 	private Stack<Callback<?>> callbacks;
+	/**
+	 * Timestamp when this event was suspended, or {@code 0} if active.
+	 */
 	private long suspendTime;
 
+	/**
+	 * Constructs an {@code AbstractEvent} with default metadata.
+	 */
 	protected AbstractEvent() {
 		id = -1;
 		pushTime = 0;

@@ -7,13 +7,29 @@ import de.gwasch.code.escframework.states.utils.Mask;
 import de.gwasch.code.escframework.states.utils.MaskPool;
 import de.gwasch.code.escframework.states.utils.MaskPair;
 
+/**
+ * Base class for integrated strived states ({@code ISState}) that coordinate
+ * start and stop dependencies between enum-based states.
+ *
+ * @param <T> the enum type of the {@code State} value
+ */
 public abstract class AbstractISState<T extends Enum<T>> extends CompositeState<T> {
 
 	private Mask<T, T> startMask;
 	private Mask<T, T> stopMask;
 
+	/**
+	 * Root {@link StrivingState} managing start and stop restrictions for this state.
+	 */
 	protected StrivingState<T> rootState;
 
+	/**
+	 * Constructs an {@code AbstractISState}.
+	 *
+	 * @param stateType    the enum class of state values
+	 * @param name         the state name
+	 * @param strivedState the underlying strived state
+	 */
 	protected AbstractISState(Class<T> stateType, String name, State<T> strivedState) {
 		super(stateType, name);
 
@@ -41,6 +57,14 @@ public abstract class AbstractISState<T extends Enum<T>> extends CompositeState<
 
 	// todo, BrakedSate ist eigentlich nur bei sequentiellem Transitionmodus
 	// sinnvoll
+	/**
+	 * Adds a dependency on another {@link ISState} with separate start and stop
+	 * dependency semantics.
+	 *
+	 * @param dependency the dependency state
+	 * @param startType  the dependency type applied when starting
+	 * @param stopType   the dependency type applied when stopping
+	 */
 	public void addDependency(ISState<T> dependency, DependencyType startType, DependencyType stopType) {
 		addStartDependency(rootState, dependency, startMask);
 		addStopDependency(dependency.getRootState(), this, stopMask);
@@ -57,10 +81,23 @@ public abstract class AbstractISState<T extends Enum<T>> extends CompositeState<
 		}
 	}
 
+	/**
+	 * Adds a dependency on another {@link ISState} using the same dependency type
+	 * for starting and stopping.
+	 *
+	 * @param dependency the dependency state
+	 * @param type       the dependency type for both start and stop
+	 */
 	public void addDependency(ISState<T> dependency, DependencyType type) {
 		addDependency(dependency, type, type);
 	}
 
+	/**
+	 * Adds a passive dependency on another {@link ISState} for both starting and
+	 * stopping.
+	 *
+	 * @param dependency the dependency state
+	 */
 	public void addDependency(ISState<T> dependency) {
 		addDependency(dependency, DependencyType.Passive, DependencyType.Passive);
 	}

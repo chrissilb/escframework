@@ -5,6 +5,9 @@ package de.gwasch.code.escframework.events.events;
  */
 public class SuspendEvent extends AbstractEvent {
 	
+	/**
+	 * Pattern event matching events to suspend, or {@code null} to suspend all events.
+	 */
 	private Event patternEvent;
 
 	/**

@@ -88,6 +88,9 @@ public class MainPushAction extends AbstractPushAction {
 
 	private static final long serialVersionUID = 1L;
 	
+	/**
+	 * The blocking queue receiving the action runnable upon execution.
+	 */
 	private BlockingQueue<Runnable> queue;
 
 	/**

@@ -161,14 +161,28 @@ public abstract class State<T> {
 		this.name = name;
 	}
 
+	/**
+	 * Returns the class representing the state value type.
+	 * @return the state value class
+	 */
 	protected Class<T> getStateType() {
 		return stateType;
 	}
 
+	/**
+	 * Returns the internal current state value.
+	 * @return the internal state value
+	 */
 	protected T getStateValue() {
 		return stateValue;
 	}
 
+	/**
+	 * Updates the internal state value toward {@code value} according to the
+	 * configured {@link TransitionMode} and {@link ActivityHandler}.
+	 *
+	 * @param value the target state value
+	 */
 	protected void setStateValue(T value) {
 
 		while (stateValue != value) {
@@ -209,6 +223,9 @@ public abstract class State<T> {
 		throw new UnsupportedOperationException();
 	}
 
+	/**
+	 * Fires a {@link TransitionEvent} for the current state value.
+	 */
 	protected void fireTransitionEvents() {
 		fireTransitionEvents(getValue());
 	}

@@ -82,6 +82,11 @@ public abstract class Rule {
 		this.patternMatcher = patternMatcher;
 	}
 
+	/**
+	 * Registers a {@link PatternEventControl} with this rule.
+	 *
+	 * @param patternEventControl the pattern event control to add
+	 */
 	protected void addPatternEventControl(PatternEventControl patternEventControl) {
 		eventControls.add(patternEventControl);
 	}
@@ -101,10 +106,20 @@ public abstract class Rule {
 		return null;
 	}
 
+	/**
+	 * Unregisters an {@link EventControl} from this rule.
+	 *
+	 * @param controlEvent the event control to remove
+	 */
 	protected void removeEventControl(EventControl controlEvent) {
 		eventControls.remove(controlEvent);
 	}
 
+	/**
+	 * Returns all {@link EventControl} instances registered with this rule.
+	 *
+	 * @return the list of registered event controls
+	 */
 	protected List<EventControl> getEventControls() {
 		return eventControls;
 	}
@@ -426,10 +441,18 @@ public abstract class Rule {
 		return actionCount;
 	}
 
+	/**
+	 * Increments the count of triggered action events by one.
+	 */
 	protected void incrementActionCount() {
 		this.actionCount++;
 	}
 
+	/**
+	 * Sets the count of triggered action events.
+	 *
+	 * @param actionCount the new action count
+	 */
 	protected void setActionCount(int actionCount) {
 		this.actionCount = actionCount;
 	}

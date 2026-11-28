@@ -9,8 +9,17 @@ public class ReturnEvent extends AbstractEvent {
 
 	private static final long serialVersionUID = 1L;
 
+	/**
+	 * The causal invocation event.
+	 */
 	private InvocationEvent invocationEvent;
+	/**
+	 * The return value produced by the invocation, or {@code null}.
+	 */
 	private Object returnValue;
+	/**
+	 * A throwable raised during invocation, or {@code null}.
+	 */
 	private Throwable throwable;
 	
 	/**

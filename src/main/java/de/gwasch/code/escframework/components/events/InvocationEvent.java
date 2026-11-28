@@ -23,7 +23,13 @@ public class InvocationEvent extends AbstractEvent {
 
 	private static final long serialVersionUID = 1L;
 
+	/**
+	 * The description of the method to invoke.
+	 */
 	private MetaMethod method;
+	/**
+	 * The arguments passed to the method invocation.
+	 */
 	private Object[] args;
 
 	/**

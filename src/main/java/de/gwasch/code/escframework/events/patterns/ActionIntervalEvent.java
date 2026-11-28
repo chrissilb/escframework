@@ -20,6 +20,9 @@ import de.gwasch.code.escframework.events.utils.TimeUtil;
  */
 public class ActionIntervalEvent extends AbstractEvent {
 	
+	/**
+	 * The rule associated with this action interval event.
+	 */
 	private Rule rule;
 	
 	/**

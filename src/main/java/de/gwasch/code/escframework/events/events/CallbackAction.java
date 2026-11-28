@@ -11,7 +11,13 @@ import de.gwasch.code.escframework.events.processors.ManagedThread;
  */
 public class CallbackAction<E extends Event> extends AbstractAction {
 
+	/**
+	 * The callback to invoke upon execution.
+	 */
 	private Callback<?> callback;
+	/**
+	 * The success flag passed to the callback.
+	 */
 	private boolean success;
 
 	/**

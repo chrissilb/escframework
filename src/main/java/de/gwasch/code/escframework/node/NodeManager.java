@@ -14,6 +14,10 @@ import de.gwasch.code.escframework.node.registries.GlobalRegistry;
 import de.gwasch.code.escframework.node.registries.LocalRegistry;
 import de.gwasch.code.escframework.node.registries.RemoteRegistry;
 
+/**
+ * Singleton manager that loads node configuration, registers local and remote
+ * registries, resolves component dependencies, and triggers autostart components.
+ */
 public class NodeManager {
 	
 	private Node node;
@@ -21,6 +25,11 @@ public class NodeManager {
 	
 	private static NodeManager theInstance = null;
 	
+	/**
+	 * Returns the singleton {@code NodeManager} instance.
+	 *
+	 * @return the singleton instance
+	 */
 	public static NodeManager getInstance() {
 		if (theInstance == null) {
 			theInstance = new NodeManager();
@@ -34,6 +43,13 @@ public class NodeManager {
 		componentManagers = new ArrayList<>();
 	}
 	
+	/**
+	 * Loads the node configuration via {@link NodeParser#parse()}, registers
+	 * remote registries, and creates managers for all configured components.
+	 *
+	 * @throws JDOMException if parsing the node XML configuration fails
+	 * @throws IOException   if reading the node configuration file fails
+	 */
 	public void loadConfig() throws JDOMException, IOException {
 		
 	   	Node node = NodeParser.parse();
@@ -50,12 +66,21 @@ public class NodeManager {
     	}
 	}
 	
+	/**
+	 * Wraps a component model in a {@link ComponentManager} and registers it in
+	 * {@link LocalRegistry}.
+	 *
+	 * @param component the component model to add
+	 */
 	public void add(Component component) {
 		ComponentManager cm = new ComponentManager(component);
 		componentManagers.add(cm);
 		LocalRegistry.getInstance().register(component.getQualifiedName(), cm);
 	}
 	
+	/**
+	 * Resolves dependencies for all registered local {@link ComponentManager}s.
+	 */
 	public void resolveDependencies() {
 		
 		for (ComponentManager cm : componentManagers) {
@@ -63,6 +88,9 @@ public class NodeManager {
 		}
 	}
 		
+	/**
+	 * Starts all managed components configured with {@code autostart=true}.
+	 */
 	public void doAutostart() {
 		
 		for (ComponentManager cm : componentManagers) {
@@ -72,10 +100,20 @@ public class NodeManager {
 		}
 	}
 	
+	/**
+	 * Returns the loaded {@link Node} model.
+	 *
+	 * @return the node model, or {@code null} if not loaded
+	 */
 	public Node getNode() {
 		return node;
 	}
 	
+	/**
+	 * Returns all local {@link ComponentManager} instances registered on this node.
+	 *
+	 * @return the list of component managers
+	 */
 	public List<ComponentManager> getComponentManagers() {
 		return componentManagers;
 	}

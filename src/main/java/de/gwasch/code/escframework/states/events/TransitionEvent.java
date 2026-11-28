@@ -11,8 +11,17 @@ import de.gwasch.code.escframework.states.states.State;
  */
 public class TransitionEvent<T> extends AbstractEvent {
 
+	/**
+	 * The state whose value transitioned.
+	 */
 	private State<T> state;
+	/**
+	 * The new value of the state after the transition.
+	 */
 	private T newValue;
+	/**
+	 * The previous value of the state before the transition.
+	 */
 	private T oldValue;
 
 	/**

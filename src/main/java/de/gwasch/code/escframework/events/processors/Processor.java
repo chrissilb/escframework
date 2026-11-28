@@ -145,11 +145,26 @@ public abstract class Processor<E extends Event> implements Iterable<Processor<E
 		handlers.add((ProcessListener<Event>) handler);
 	}
 
+	/**
+	 * Checks whether a {@link ProcessListener} is installed for the given event class.
+	 *
+	 * @param <F>        the event type
+	 * @param eventClass the event class
+	 * @return {@code true} if a listener is installed
+	 */
 	protected final <F extends Event> boolean hasListener(Class<F> eventClass) {
 		ProcessListener<Event> listener = (ProcessListener<Event>) handlerMap.get(eventClass);
 		return listener != null;
 	}
 
+	/**
+	 * Installs a {@link ProcessListener} for the given event class and updates
+	 * predecessor successor handler chains.
+	 *
+	 * @param <F>             the event type
+	 * @param eventClass      the event class
+	 * @param processListener the listener to install
+	 */
 	// todo, uninstall geht noch nicht
 	protected final <F extends Event> void installListener(Class<F> eventClass,
 			ProcessListener<? super F> processListener) {
@@ -209,10 +224,23 @@ public abstract class Processor<E extends Event> implements Iterable<Processor<E
 		}
 	}
 
+	/**
+	 * Returns the number of direct succeeding processors.
+	 *
+	 * @return the successor count
+	 */
 	protected final int getSuccessorCount() {
 		return successors.size();
 	}
 
+	/**
+	 * Processes an event of the specified class and optionally registers a callback listener.
+	 *
+	 * @param <F>              the event type
+	 * @param eventClass       the event class key for handler lookup
+	 * @param event            the event to process
+	 * @param callbackListener optional callback listener, or {@code null}
+	 */
 	protected final <F extends Event> void processGeneric(Class<F> eventClass, F event,
 			CallbackListener<? super F> callbackListener) {
 
@@ -228,18 +256,48 @@ public abstract class Processor<E extends Event> implements Iterable<Processor<E
 		}
 	}
 
+	/**
+	 * Processes an event using its runtime class and registers a callback listener.
+	 *
+	 * @param <F>              the event type
+	 * @param event            the event to process
+	 * @param callbackListener optional callback listener, or {@code null}
+	 */
 	protected final <F extends Event> void processGeneric(F event, CallbackListener<? super F> callbackListener) {
 		processGeneric((Class<F>) event.getClass(), event, callbackListener);
 	}
 
+	/**
+	 * Processes an event of the specified class without a callback listener.
+	 *
+	 * @param <F>        the event type
+	 * @param eventClass the event class key for handler lookup
+	 * @param event      the event to process
+	 */
 	protected final <F extends Event> void processGeneric(Class<F> eventClass, F event) {
 		processGeneric(eventClass, event, null);
 	}
 
+	/**
+	 * Processes an event using its runtime class without a callback listener.
+	 *
+	 * @param <F>   the event type
+	 * @param event the event to process
+	 */
 	protected final <F extends Event> void processGeneric(F event) {
 		processGeneric((Class<F>) event.getClass(), event, null);
 	}
 
+	/**
+	 * Forwards an event of the specified class to the succeeding processor at
+	 * {@code successorIndex} and optionally registers a callback listener.
+	 *
+	 * @param <F>              the event type
+	 * @param successorIndex   the index of the target successor
+	 * @param eventClass       the event class key for successor lookup
+	 * @param event            the event to forward
+	 * @param callbackListener optional callback listener, or {@code null}
+	 */
 	protected final <F extends Event> void forwardGeneric(int successorIndex, Class<F> eventClass, F event,
 			CallbackListener<? super F> callbackListener) {
 
@@ -259,6 +317,15 @@ public abstract class Processor<E extends Event> implements Iterable<Processor<E
 		}
 	}
 
+	/**
+	 * Forwards an event of the specified class to the single succeeding processor
+	 * and optionally registers a callback listener.
+	 *
+	 * @param <F>              the event type
+	 * @param eventClass       the event class key for successor lookup
+	 * @param event            the event to forward
+	 * @param callbackListener optional callback listener, or {@code null}
+	 */
 	protected final <F extends Event> void forwardGeneric(Class<F> eventClass, F event,
 			CallbackListener<? super F> callbackListener) {
 
@@ -269,31 +336,89 @@ public abstract class Processor<E extends Event> implements Iterable<Processor<E
 		}
 	}
 
+	/**
+	 * Forwards an event using its runtime class to the succeeding processor at
+	 * {@code successorIndex} with a callback listener.
+	 *
+	 * @param <F>              the event type
+	 * @param successorIndex   the index of the target successor
+	 * @param event            the event to forward
+	 * @param callbackListener optional callback listener, or {@code null}
+	 */
 	protected final <F extends Event> void forwardGeneric(int successorIndex, F event,
 			CallbackListener<? super F> callbackListener) {
 		forwardGeneric(successorIndex, (Class<F>) event.getClass(), event, callbackListener);
 	}
 
+	/**
+	 * Forwards an event of the specified class to the succeeding processor at
+	 * {@code successorIndex} without a callback listener.
+	 *
+	 * @param <F>            the event type
+	 * @param successorIndex the index of the target successor
+	 * @param eventClass     the event class key for successor lookup
+	 * @param event          the event to forward
+	 */
 	protected final <F extends Event> void forwardGeneric(int successorIndex, Class<F> eventClass, F event) {
 		forwardGeneric(successorIndex, eventClass, event, null);
 	}
 
+	/**
+	 * Forwards an event using its runtime class to the succeeding processor at
+	 * {@code successorIndex} without a callback listener.
+	 *
+	 * @param <F>            the event type
+	 * @param successorIndex the index of the target successor
+	 * @param event          the event to forward
+	 */
 	protected final <F extends Event> void forwardGeneric(int successorIndex, F event) {
 		forwardGeneric(successorIndex, (Class<F>) event.getClass(), event, null);
 	}
 
+	/**
+	 * Forwards an event using its runtime class to the single succeeding processor
+	 * with a callback listener.
+	 *
+	 * @param <F>              the event type
+	 * @param event            the event to forward
+	 * @param callbackListener optional callback listener, or {@code null}
+	 */
 	protected final <F extends Event> void forwardGeneric(F event, CallbackListener<? super F> callbackListener) {
 		forwardGeneric((Class<F>) event.getClass(), event, callbackListener);
 	}
 
+	/**
+	 * Forwards an event of the specified class to the single succeeding processor
+	 * without a callback listener.
+	 *
+	 * @param <F>        the event type
+	 * @param eventClass the event class key for successor lookup
+	 * @param event      the event to forward
+	 */
 	protected final <F extends Event> void forwardGeneric(Class<F> eventClass, F event) {
 		forwardGeneric(eventClass, event, null);
 	}
 
+	/**
+	 * Forwards an event using its runtime class to the single succeeding processor
+	 * without a callback listener.
+	 *
+	 * @param <F>   the event type
+	 * @param event the event to forward
+	 */
 	protected final <F extends Event> void forwardGeneric(F event) {
 		forwardGeneric((Class<F>) event.getClass(), event, null);
 	}
 
+	/**
+	 * Invokes the next callback on the event's callback stack, optionally executing
+	 * it within a {@link PushAction} context.
+	 *
+	 * @param <F>     the event type
+	 * @param event   the event carrying the callback
+	 * @param success the processing result
+	 * @param context optional push action context for cross-thread callbacks, or {@code null}
+	 */
 	protected final static <F extends Event> void callbackGeneric(F event, boolean success, PushAction context) {
 
 		if (!event.hasCallback()) {
@@ -763,10 +888,23 @@ public abstract class Processor<E extends Event> implements Iterable<Processor<E
 
 	// todo, callback-funktion müssten in die listener?
 
+	/**
+	 * Triggers a callback for a processed event.
+	 *
+	 * @param event   the event
+	 * @param success the processing result
+	 */
 	protected final void callback(E event, boolean success) {
 		callbackGeneric(event, success);
 	}
 
+	/**
+	 * Triggers a callback for a processed event within the given {@link PushAction} context.
+	 *
+	 * @param event   the event
+	 * @param success the processing result
+	 * @param context the push action context for cross-thread callbacks
+	 */
 	protected final void callback(E event, boolean success, PushAction context) {
 		callbackGeneric(event, success, context);
 	}

@@ -11,6 +11,9 @@ import java.util.List;
  */
 public class TransAction extends AbstractAction {
 
+	/**
+	 * Ordered list of actions executed as a transaction.
+	 */
 	private List<Action> actions;
 
 	/**

@@ -6,6 +6,9 @@ package de.gwasch.code.escframework.events.listeners;
  */
 public abstract class StateAdapter implements StateListener {
 
+	/**
+	 * Constructs a {@code StateAdapter}.
+	 */
 	protected StateAdapter() {
 	}
 	

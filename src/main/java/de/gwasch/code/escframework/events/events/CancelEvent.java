@@ -5,6 +5,9 @@ package de.gwasch.code.escframework.events.events;
  */
 public class CancelEvent extends AbstractEvent {
 
+	/**
+	 * Pattern event matching events to cancel, or {@code null} to cancel all events.
+	 */
 	private Event patternEvent;
 
 	/**

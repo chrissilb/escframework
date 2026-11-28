@@ -100,5 +100,11 @@ public abstract class AbstractBinaryState<T> extends State<T> {
 		paramState2.registerTransitionListener(transitionHandler2);
 	}
 
+	/**
+	 * Recomputes the state value from the two parameter state values.
+	 *
+	 * @param paramValue1 the current value of the first parameter state
+	 * @param paramValue2 the current value of the second parameter state
+	 */
 	protected abstract void updateValue(T paramValue1, T paramValue2);
 }

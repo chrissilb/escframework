@@ -12,17 +12,35 @@ import de.gwasch.code.escframework.events.processors.ManagedThread;
 import de.gwasch.code.escframework.events.processors.Processor;
 import de.gwasch.code.escframework.events.utils.PNBuilder;
 
+/**
+ * Socket server thread accepting remote node connections and dispatching
+ * incoming requests through a {@link RemoteAction} processor network.
+ */
 public class Server extends Thread {
 
+	/**
+	 * Default TCP port used when no port is specified.
+	 */
 	public static final int PORT = 98;
 	private ServerSocket serverSocket;
 	private static BlockingQueue<Runnable> queue;
 	
+	/**
+	 * Constructs a {@code Server} bound to the given TCP port.
+	 *
+	 * @param port the port to listen on
+	 * @throws IOException if opening the server socket fails
+	 */
 	public Server(int port) throws IOException {
 		serverSocket = new ServerSocket(port);
 		queue = new LinkedBlockingQueue<>();
 	}
 	
+	/**
+	 * Constructs a {@code Server} bound to the default {@link #PORT}.
+	 *
+	 * @throws IOException if opening the server socket fails
+	 */
 	public Server() throws IOException {
 		this(PORT);
 	}
@@ -47,6 +65,10 @@ public class Server extends Thread {
 		}
 	}
 
+	/**
+	 * Runs the main event loop executing queued {@link Runnable} tasks from
+	 * client handler threads.
+	 */
 	public void main() {
 		while(true) {
 			Runnable r;
