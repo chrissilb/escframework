@@ -18,7 +18,10 @@ import de.gwasch.code.escframework.events.events.AbstractAction;
 import de.gwasch.code.escframework.events.events.AbstractEvent;
 import de.gwasch.code.escframework.events.events.Action;
 import de.gwasch.code.escframework.events.events.Event;
+import de.gwasch.code.escframework.events.events.LoopAction;
 import de.gwasch.code.escframework.events.events.MainPushAction;
+import de.gwasch.code.escframework.events.events.ParallelAction;
+import de.gwasch.code.escframework.events.events.SequenceAction;
 import de.gwasch.code.escframework.events.events.TimerAction;
 import de.gwasch.code.escframework.events.events.TransAction;
 import de.gwasch.code.escframework.events.listeners.EventAdapter;
@@ -337,5 +340,109 @@ class EventFrameworkTest {
 		}
 
 		assertEquals(List.of("exec:worker"), log);
+	}
+
+	@Test
+	void sequenceActionExecutesInOrderStopsOnFailureAndProvidesReverseUndo() {
+		List<String> log = new ArrayList<>();
+		SequenceAction seq = new SequenceAction();
+		seq.addAction(new RecordingAction("one", true, log));
+		seq.addAction(new RecordingAction("two", true, log));
+		seq.addAction(new RecordingAction("three", false, log));
+		seq.addAction(new RecordingAction("four", true, log));
+
+		assertFalse(seq.execute());
+		assertEquals(List.of("exec:one", "exec:two", "exec:three"), log);
+
+		Action undo = seq.getUndoAction();
+		assertTrue(undo != null);
+		assertTrue(undo.execute());
+		assertEquals(List.of(
+				"exec:one", "exec:two", "exec:three",
+				"undo:four", "undo:three", "undo:two", "undo:one"), log);
+	}
+
+	@Test
+	void parallelActionExecutesConcurrentlyAndAggregatesResults() {
+		CountDownLatch bothEntered = new CountDownLatch(2);
+		AtomicBoolean concurrent = new AtomicBoolean(false);
+
+		Action a1 = new AbstractAction() {
+			private static final long serialVersionUID = 1L;
+
+			@Override
+			public boolean execute() {
+				bothEntered.countDown();
+				try {
+					concurrent.compareAndSet(false, bothEntered.await(2, TimeUnit.SECONDS));
+					return true;
+				} catch (InterruptedException e) {
+					Thread.currentThread().interrupt();
+					return false;
+				}
+			}
+		};
+
+		Action a2 = new AbstractAction() {
+			private static final long serialVersionUID = 1L;
+
+			@Override
+			public boolean execute() {
+				bothEntered.countDown();
+				try {
+					return bothEntered.await(2, TimeUnit.SECONDS);
+				} catch (InterruptedException e) {
+					Thread.currentThread().interrupt();
+					return false;
+				}
+			}
+		};
+
+		ParallelAction parallel = new ParallelAction(List.of(a1, a2));
+		assertTrue(parallel.execute());
+		assertTrue(concurrent.get());
+
+		ParallelAction failingParallel = new ParallelAction(List.of(a1, new AbstractAction() {
+			private static final long serialVersionUID = 1L;
+
+			@Override
+			public boolean execute() {
+				bothEntered.countDown();
+				return false;
+			}
+		}));
+		assertFalse(failingParallel.execute());
+	}
+
+	@Test
+	void loopActionRespectsMaxIterationsIntervalAndCancellation() {
+		List<String> log = new ArrayList<>();
+		LoopAction bounded = new LoopAction(new RecordingAction("tick", true, log), 5L, 3);
+		assertTrue(bounded.execute());
+		assertEquals(3, bounded.getExecutedIterations());
+		assertEquals(List.of("exec:tick", "exec:tick", "exec:tick"), log);
+
+		Action undo = bounded.getUndoAction();
+		assertTrue(undo != null);
+		assertTrue(undo.execute());
+		assertEquals(6, log.size());
+
+		final LoopAction[] holder = new LoopAction[1];
+		holder[0] = new LoopAction(new AbstractAction() {
+			private static final long serialVersionUID = 1L;
+			private int count = 0;
+
+			@Override
+			public boolean execute() {
+				count++;
+				if (count == 2) {
+					holder[0].cancel();
+				}
+				return true;
+			}
+		}, 10L, 10);
+
+		assertFalse(holder[0].execute());
+		assertEquals(2, holder[0].getExecutedIterations());
 	}
 }

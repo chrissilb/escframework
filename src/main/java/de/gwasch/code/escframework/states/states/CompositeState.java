@@ -45,6 +45,24 @@ public abstract class CompositeState<T> extends State<T> {
 		getRootState().setTransitionMode(mode);
 	}
 
+	/**
+	 * Returns whether the transactional rollback mode is enabled on the root state.
+	 *
+	 * @return {@code true} if transaction mode is enabled
+	 */
+	public boolean isTransactionMode() {
+		return getRootState().isTransactionMode();
+	}
+
+	/**
+	 * Enables or disables the transactional rollback mode on the root state.
+	 *
+	 * @param transactionMode {@code true} to roll back completed sequential steps on failure
+	 */
+	public void setTransactionMode(boolean transactionMode) {
+		getRootState().setTransactionMode(transactionMode);
+	}
+
 	public String getName() {
 		return getRootState().getName();
 	}

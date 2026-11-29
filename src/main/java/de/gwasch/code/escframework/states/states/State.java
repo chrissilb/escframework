@@ -1,5 +1,7 @@
 package de.gwasch.code.escframework.states.states;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 import de.gwasch.code.escframework.events.events.Event;
@@ -19,7 +21,8 @@ import de.gwasch.code.escframework.states.utils.TypeUtil;
  * their common state processor network. A State allows a transition listener to
  * get informed about state value changes. Such a listener might be dependent on
  * a specific value type or not. Furthermore, an activity handler can be
- * installed to influence state transitions.
+ * installed to influence state transitions, and an optional transaction mode
+ * can roll back completed sequential steps if a subsequent activity fails.
  * 
  * @param <T> the type of the {@code State} value
  */
@@ -39,6 +42,7 @@ public abstract class State<T> {
 
 	private TransitionMode<T> transitionMode;
 	private ActivityHandler<T> activityHandler;
+	private boolean transactionMode;
 
 	private Class<T> stateType;
 	private T stateValue;
@@ -68,6 +72,7 @@ public abstract class State<T> {
 		this.name = name;
 
 		transitionMode = new DirectTransitionMode<T>();
+		transactionMode = false;
 
 		stateValue = TypeUtil.getDefaultValue(stateType);
 	}
@@ -146,6 +151,24 @@ public abstract class State<T> {
 	}
 
 	/**
+	 * Returns whether the transactional rollback mode is enabled.
+	 *
+	 * @return {@code true} if completed sequential steps are rolled back on activity failure
+	 */
+	public boolean isTransactionMode() {
+		return transactionMode;
+	}
+
+	/**
+	 * Enables or disables the transactional rollback mode for sequential transitions.
+	 *
+	 * @param transactionMode {@code true} to roll back prior steps if an activity fails
+	 */
+	public void setTransactionMode(boolean transactionMode) {
+		this.transactionMode = transactionMode;
+	}
+
+	/**
 	 * Returns the state name.
 	 * 
 	 * @return the state name
@@ -181,11 +204,14 @@ public abstract class State<T> {
 
 	/**
 	 * Updates the internal state value toward {@code value} according to the
-	 * configured {@link TransitionMode} and {@link ActivityHandler}.
+	 * configured {@link TransitionMode}, {@link ActivityHandler}, and transaction
+	 * mode.
 	 *
 	 * @param value the target state value
 	 */
 	protected void setStateValue(T value) {
+
+		List<T> rollbackHistory = transactionMode ? new ArrayList<>() : null;
 
 		while (!Objects.equals(stateValue, value)) {
 
@@ -194,12 +220,31 @@ public abstract class State<T> {
 			if (Objects.equals(stateValue, newValue))
 				return;
 
-			if (activityHandler != null && !activityHandler.activity(newValue, stateValue))
+			if (activityHandler != null && !activityHandler.activity(newValue, stateValue)) {
+				if (rollbackHistory != null && !rollbackHistory.isEmpty()) {
+					rollbackTransitions(rollbackHistory);
+				}
 				return;
+			}
 
 			T oldValue = stateValue;
 			stateValue = newValue;
+			if (rollbackHistory != null) {
+				rollbackHistory.add(oldValue);
+			}
 
+			fireTransitionEvents(oldValue);
+		}
+	}
+
+	private void rollbackTransitions(List<T> rollbackHistory) {
+		for (int i = rollbackHistory.size() - 1; i >= 0; i--) {
+			T prevValue = rollbackHistory.get(i);
+			if (activityHandler != null) {
+				activityHandler.activity(prevValue, stateValue);
+			}
+			T oldValue = stateValue;
+			stateValue = prevValue;
 			fireTransitionEvents(oldValue);
 		}
 	}

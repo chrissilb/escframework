@@ -192,4 +192,47 @@ class StateFrameworkTest {
 
 		assertEquals(List.of(1), observed);
 	}
+
+	@Test
+	void sequentialStateTransactionModeRollsBackOnActivityFailure() {
+		SimpleState<LifecycleState> simple = new SimpleState<>(LifecycleState.class, "txSimple", LifecycleState.Deployed);
+		simple.setTransitionMode(new SequentialTransitionMode<>());
+		simple.setTransactionMode(true);
+		assertTrue(simple.isTransactionMode());
+
+		List<String> simpleTrace = new ArrayList<>();
+		simple.setActivityHandler((target, current) -> {
+			simpleTrace.add(current + "->" + target);
+			return target != LifecycleState.Active;
+		});
+
+		simple.setValue(LifecycleState.Active);
+		assertEquals(LifecycleState.Deployed, simple.getValue());
+		assertEquals(List.of(
+				"Deployed->Created",
+				"Created->Initialized",
+				"Initialized->Active",
+				"Initialized->Created",
+				"Created->Deployed"), simpleTrace);
+
+		ISState<LifecycleState> composite = new ISState<>(LifecycleState.class, "txComposite");
+		composite.setTransitionMode(new SequentialTransitionMode<>());
+		composite.setTransactionMode(true);
+		assertTrue(composite.isTransactionMode());
+
+		List<String> compositeTrace = new ArrayList<>();
+		composite.setActivityHandler((target, current) -> {
+			compositeTrace.add(current + "->" + target);
+			return target != LifecycleState.Active;
+		});
+
+		composite.setValue(LifecycleState.Active);
+		assertEquals(LifecycleState.Deployed, composite.getValue());
+		assertEquals(List.of(
+				"Deployed->Created",
+				"Created->Initialized",
+				"Initialized->Active",
+				"Initialized->Created",
+				"Created->Deployed"), compositeTrace);
+	}
 }
