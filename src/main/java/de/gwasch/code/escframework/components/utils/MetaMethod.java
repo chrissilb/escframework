@@ -151,10 +151,14 @@ public class MetaMethod {
 	}
 
 	public boolean equals(Object obj) {
-		MetaMethod cmp = (MetaMethod) obj;
+		if (this == obj) {
+			return true;
+		}
+		if (!(obj instanceof MetaMethod cmp)) {
+			return false;
+		}
 
-		boolean ret = method.equals(cmp.method);
-		return ret;
+		return method.equals(cmp.method);
 	}
 
 	public int hashCode() {

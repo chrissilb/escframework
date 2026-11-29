@@ -90,7 +90,12 @@ public class ProxyWrapper {
 	}
 
 	public boolean equals(Object obj) {
-		ProxyWrapper cmp = (ProxyWrapper) obj;
+		if (this == obj) {
+			return true;
+		}
+		if (!(obj instanceof ProxyWrapper cmp)) {
+			return false;
+		}
 		return proxy == cmp.proxy;
 	}
 

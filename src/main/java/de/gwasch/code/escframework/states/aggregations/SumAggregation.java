@@ -10,7 +10,7 @@ import de.gwasch.code.escframework.states.utils.TypeUtil;
  * 
  * @param <T> the type of the child values and result value
  */
-public abstract class SumAggregation<T extends Number & Comparable<T>> implements Aggregation<T> {
+public class SumAggregation<T extends Number & Comparable<T>> implements Aggregation<T> {
 
 	private Class<T> type;
 	private T sum;

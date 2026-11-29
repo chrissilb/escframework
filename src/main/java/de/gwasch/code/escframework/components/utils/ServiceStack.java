@@ -10,7 +10,7 @@ import java.util.Iterator;
  * outer extension.
  */
 public class ServiceStack {
-	private static Deque<Object> stack = new ArrayDeque<>();
+	private static final ThreadLocal<Deque<Object>> STACK = ThreadLocal.withInitial(ArrayDeque::new);
 
 	private ServiceStack() {
 	}
@@ -25,16 +25,21 @@ public class ServiceStack {
 	 * @param service the service instance
 	 */
 	public static void push(Object service) {
-		stack.push(service);
+		STACK.get().push(service);
 	}
 
 	/**
-	 * Retrieves an removes the top of the stack.
+	 * Retrieves and removes the top of the stack.
 	 * 
 	 * @return the top of the stack
 	 */
 	public static Object poll() {
-		return stack.poll();
+		Deque<Object> deque = STACK.get();
+		Object top = deque.poll();
+		if (deque.isEmpty()) {
+			STACK.remove();
+		}
+		return top;
 	}
 
 //	/**
@@ -54,7 +59,7 @@ public class ServiceStack {
 	 */
 	public static Object find(Class<?> cls) {
 
-		Iterator<Object> it = stack.iterator();
+		Iterator<Object> it = STACK.get().iterator();
 		if (!it.hasNext()) {
 			return null;
 		}

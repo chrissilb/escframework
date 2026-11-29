@@ -150,7 +150,17 @@ public class Filters implements Iterable<Filter>, Cloneable {
 	}
 
 	public boolean equals(Object obj) {
-		Filters cmp = (Filters) obj;
+		if (this == obj) {
+			return true;
+		}
+		if (!(obj instanceof Filters cmp)) {
+			return false;
+		}
 		return filters.equals(cmp.filters);
+	}
+
+	@Override
+	public int hashCode() {
+		return filters.hashCode();
 	}
 }

@@ -1,5 +1,7 @@
 package de.gwasch.code.escframework.states.states;
 
+import java.util.Objects;
+
 import de.gwasch.code.escframework.events.events.Event;
 import de.gwasch.code.escframework.events.listeners.EventListener;
 import de.gwasch.code.escframework.events.processors.Dispatcher;
@@ -185,11 +187,11 @@ public abstract class State<T> {
 	 */
 	protected void setStateValue(T value) {
 
-		while (stateValue != value) {
+		while (!Objects.equals(stateValue, value)) {
 
 			T newValue = transitionMode.singleTransition(value, stateValue);
 
-			if (stateValue == newValue)
+			if (Objects.equals(stateValue, newValue))
 				return;
 
 			if (activityHandler != null && !activityHandler.activity(newValue, stateValue))

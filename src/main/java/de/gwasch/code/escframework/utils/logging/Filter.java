@@ -1,5 +1,7 @@
 package de.gwasch.code.escframework.utils.logging;
 
+import java.util.Objects;
+
 /**
  * A {@code Filter} decides if a message is accepted or not. 
  */
@@ -85,8 +87,18 @@ public class Filter implements Cloneable {
 	}
 
 	public boolean equals(Object obj) {
-		Filter cmp = (Filter) obj;
+		if (this == obj) {
+			return true;
+		}
+		if (!(obj instanceof Filter cmp)) {
+			return false;
+		}
 
-		return pattern.equals(cmp.pattern) && allow == cmp.allow && deactivated == cmp.deactivated;
+		return Objects.equals(pattern, cmp.pattern) && allow == cmp.allow && deactivated == cmp.deactivated;
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(pattern, allow, deactivated);
 	}
 }

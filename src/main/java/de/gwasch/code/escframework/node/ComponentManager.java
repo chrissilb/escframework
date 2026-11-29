@@ -200,6 +200,9 @@ public class ComponentManager implements IComponentManager {
 	public void resolveDependency(Dependency dependency) {
 		String ref = dependency.getQualifiedRef();
 		IComponentManager refCM = GlobalRegistry.getInstance().find(ref);
+		if (refCM == null) {
+			throw new IllegalStateException("Dependency not found: " + ref);
+		}
 		lifecycleState.addDependency(refCM.getLifecycleState(), dependency.getStartType(), dependency.getStopType());
 	}
 
@@ -258,6 +261,9 @@ public class ComponentManager implements IComponentManager {
 		for (Dependency dependency : model.getDependencies()) {
 			String ref = dependency.getQualifiedRef();
 			IComponentManager refCM = GlobalRegistry.getInstance().find(ref);
+			if (refCM == null) {
+				throw new IllegalStateException("Dependency not found: " + ref);
+			}
 			component.setDependency(ref, refCM.getComponent());
 		}
 		

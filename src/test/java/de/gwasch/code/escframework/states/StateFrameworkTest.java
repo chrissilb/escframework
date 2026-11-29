@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Test;
 
@@ -65,7 +66,7 @@ class StateFrameworkTest {
 		AggregateState<Integer> avgState = new AggregateState<>(Integer.class, "avg",
 				new AvgAggregation<>(Integer.class));
 		AggregateState<Integer> sumState = new AggregateState<>(Integer.class, "sum",
-				new SumAggregation<Integer>(Integer.class) {});
+				new SumAggregation<>(Integer.class));
 
 		for (AggregateState<Integer> agg : List.of(minState, maxState, avgState, sumState)) {
 			agg.addChildState(c1);
@@ -86,22 +87,55 @@ class StateFrameworkTest {
 	}
 
 	@Test
-	void switchedStateSwitchesBetweenPrimaryAndSecondary() {
-		SimpleState<String> primary = new SimpleState<>(String.class, "primary", "A");
-		SimpleState<String> secondary = new SimpleState<>(String.class, "secondary", "B");
+	void switchedStateSwitchesBetweenPrimaryAndSecondaryWithoutListenerLeaks() {
+		SimpleState<String> primary = new SimpleState<>(String.class, "primary", "P1");
+		SimpleState<String> secondary = new SimpleState<>(String.class, "secondary", "S1");
 		SwitchedState<String> switched = new SwitchedState<>(String.class, "switched", primary, secondary);
 
 		assertTrue(switched.isPrimaryStateSet());
+		assertEquals("P1", switched.getValue());
+
+		secondary.setValue("S2");
+		assertEquals("P1", switched.getValue());
+
+		primary.setValue("P2");
+		assertEquals("P2", switched.getValue());
+
 		switched.setPrimaryStateSet(false);
 		assertFalse(switched.isPrimaryStateSet());
-		assertEquals("B", switched.getValue());
+		assertEquals("S2", switched.getValue());
 
-		secondary.setValue("B2");
-		assertEquals("B2", switched.getValue());
+		primary.setValue("P3");
+		assertEquals("S2", switched.getValue());
+
+		secondary.setValue("S3");
+		assertEquals("S3", switched.getValue());
 
 		switched.setPrimaryStateSet(true);
 		assertTrue(switched.isPrimaryStateSet());
-		assertEquals("A", switched.getValue());
+		assertEquals("P3", switched.getValue());
+	}
+
+	@Test
+	void stateValueComparisonUsesEqualsOutsideIntegerCache() {
+		SimpleState<Integer> state = new SimpleState<>(Integer.class, "largeIntState", 0);
+		AtomicInteger transitionCount = new AtomicInteger(0);
+		EventAdapter<TransitionEvent<Integer>> listener = new EventAdapter<>() {
+			@Override
+			public boolean onProcess(TransitionEvent<Integer> event) {
+				transitionCount.incrementAndGet();
+				return true;
+			}
+		};
+
+		state.registerTransitionListener(listener);
+		try {
+			state.setValue(Integer.valueOf(1000));
+			state.setValue(Integer.parseInt("1000"));
+			assertEquals(1, transitionCount.get());
+		} finally {
+			state.unregisterTransitionListener(listener);
+		}
 	}
 
 	@Test

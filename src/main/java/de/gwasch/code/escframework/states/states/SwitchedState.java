@@ -23,6 +23,7 @@ public class SwitchedState<T> extends State<T> {
 	private State<T> primaryState;
 	private State<T> secondaryState;
 	private boolean primaryStateSet;
+	private final SubTransitionHandler transitionHandler = new SubTransitionHandler();
 
 	/**
 	 * Constructs a {@code SwitchedState}.
@@ -38,9 +39,9 @@ public class SwitchedState<T> extends State<T> {
 		this.primaryState = primaryState;
 		this.secondaryState = secondaryState;
 
-		secondaryState.registerTransitionListener(new SubTransitionHandler());
-
 		primaryStateSet = true;
+		primaryState.registerTransitionListener(transitionHandler);
+		setStateValue(primaryState.getValue());
 	}
 
 	/**
@@ -97,13 +98,13 @@ public class SwitchedState<T> extends State<T> {
 		primaryStateSet = doSet;
 
 		if (primaryStateSet) {
-			secondaryState.unregisterTransitionListener(new SubTransitionHandler());
-			primaryState.registerTransitionListener(new SubTransitionHandler());
+			secondaryState.unregisterTransitionListener(transitionHandler);
+			primaryState.registerTransitionListener(transitionHandler);
 
 			setStateValue(primaryState.getValue());
 		} else {
-			primaryState.unregisterTransitionListener(new SubTransitionHandler());
-			secondaryState.registerTransitionListener(new SubTransitionHandler());
+			primaryState.unregisterTransitionListener(transitionHandler);
+			secondaryState.registerTransitionListener(transitionHandler);
 
 			setStateValue(secondaryState.getValue());
 		}

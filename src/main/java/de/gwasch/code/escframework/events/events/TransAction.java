@@ -48,7 +48,10 @@ public class TransAction extends AbstractAction {
 			if (!actions.get(i).execute()) {
 
 				for (; i >= 0; i--) {
-					actions.get(i).getUndoAction().execute();
+					Action undo = actions.get(i).getUndoAction();
+					if (undo != null) {
+						undo.execute();
+					}
 				}
 
 				return false;

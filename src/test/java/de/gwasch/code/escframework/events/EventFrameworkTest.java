@@ -6,6 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.junit.jupiter.api.Test;
@@ -14,8 +18,11 @@ import de.gwasch.code.escframework.events.events.AbstractAction;
 import de.gwasch.code.escframework.events.events.AbstractEvent;
 import de.gwasch.code.escframework.events.events.Action;
 import de.gwasch.code.escframework.events.events.Event;
+import de.gwasch.code.escframework.events.events.MainPushAction;
+import de.gwasch.code.escframework.events.events.TimerAction;
 import de.gwasch.code.escframework.events.events.TransAction;
 import de.gwasch.code.escframework.events.listeners.EventAdapter;
+import de.gwasch.code.escframework.events.listeners.StateAdapter;
 import de.gwasch.code.escframework.events.patterns.PatternMatcher;
 import de.gwasch.code.escframework.events.patterns.RangeCondition;
 import de.gwasch.code.escframework.events.patterns.Rule;
@@ -23,6 +30,7 @@ import de.gwasch.code.escframework.events.patterns.RuleBuilder;
 import de.gwasch.code.escframework.events.processors.Dispatcher;
 import de.gwasch.code.escframework.events.processors.Executor;
 import de.gwasch.code.escframework.events.processors.Initializer;
+import de.gwasch.code.escframework.events.processors.ManagedThread;
 import de.gwasch.code.escframework.events.processors.Processor;
 import de.gwasch.code.escframework.events.processors.Scheduler;
 import de.gwasch.code.escframework.events.utils.PNBuilder;
@@ -225,5 +233,109 @@ class EventFrameworkTest {
 
 		inPn.process(new TestEvent("trigger"));
 		assertEquals(List.of("action"), firedActions);
+
+		matcher.removeRule(rule);
+		inPn.process(new TestEvent("activate"));
+		inPn.process(new TestEvent("trigger"));
+		inPn.process(new TestEvent("trigger"));
+		assertEquals(List.of("action"), firedActions);
+	}
+
+	@Test
+	void transActionRollbackHandlesNullUndoActionsSafely() {
+		TransAction tx = new TransAction();
+		tx.addAction(new AbstractAction() {
+			private static final long serialVersionUID = 1L;
+
+			@Override
+			public boolean execute() {
+				return true;
+			}
+		});
+		tx.addAction(new AbstractAction() {
+			private static final long serialVersionUID = 1L;
+
+			@Override
+			public boolean execute() {
+				return false;
+			}
+		});
+
+		assertFalse(tx.execute());
+	}
+
+	@Test
+	void timerActionEqualsAndHashCodeHandleNullAndForeignTypes() {
+		TestEvent event = new TestEvent("t");
+		TimerAction<TestEvent> ta1 = new TimerAction<>(event);
+		TimerAction<TestEvent> ta2 = new TimerAction<>(event);
+
+		assertTrue(ta1.equals(ta1));
+		assertTrue(ta1.equals(ta2));
+		assertFalse(ta1.equals(null));
+		assertFalse(ta1.equals("not-a-timer-action"));
+		assertEquals(ta1.hashCode(), ta2.hashCode());
+	}
+
+	@Test
+	void managedThreadProcessesActionsAndDeactivatesCleanly() throws InterruptedException {
+		BlockingQueue<Runnable> queue = new LinkedBlockingQueue<>();
+		Dispatcher<Action> disp = new Dispatcher<>("mtDisp");
+		Processor<Action> top = new PNBuilder<Action>("mt")
+				.add(disp)
+				.add(new ManagedThread<>(new MainPushAction(queue)))
+				.add(new Executor<>())
+				.top();
+
+		CountDownLatch activated = new CountDownLatch(1);
+		CountDownLatch finished = new CountDownLatch(1);
+		CountDownLatch deactivated = new CountDownLatch(1);
+		List<String> log = new ArrayList<>();
+
+		disp.register(new StateAdapter() {
+			@Override
+			public void onActivated(boolean success) {
+				if (success) {
+					activated.countDown();
+				}
+			}
+
+			@Override
+			public void onDeactivated(boolean success) {
+				if (success) {
+					deactivated.countDown();
+				}
+			}
+		});
+
+		disp.register(RecordingAction.class, new EventAdapter<>() {
+			@Override
+			public void onFinish(RecordingAction event, boolean success) {
+				finished.countDown();
+			}
+		});
+
+		top.activate();
+		while (activated.getCount() > 0) {
+			Runnable r = queue.poll(2, TimeUnit.SECONDS);
+			assertTrue(r != null, "Timed out waiting for ManagedThread activation");
+			r.run();
+		}
+
+		top.process(new RecordingAction("worker", true, log));
+		while (finished.getCount() > 0) {
+			Runnable r = queue.poll(2, TimeUnit.SECONDS);
+			assertTrue(r != null, "Timed out waiting for ManagedThread action completion");
+			r.run();
+		}
+
+		top.deactivate();
+		while (deactivated.getCount() > 0) {
+			Runnable r = queue.poll(2, TimeUnit.SECONDS);
+			assertTrue(r != null, "Timed out waiting for ManagedThread deactivation");
+			r.run();
+		}
+
+		assertEquals(List.of("exec:worker"), log);
 	}
 }

@@ -71,16 +71,15 @@ public class InvocationManager {
 			ServiceStack.push(service);
 		}
 
-		out.writeEvent(invocationEvent);
-
-		ReturnEvent re = in.readEvent();
-
-		if (service != null) {
-			Object obj = ServiceStack.poll();
-			assert service == obj;
+		try {
+			out.writeEvent(invocationEvent);
+			return in.readEvent();
+		} finally {
+			if (service != null) {
+				Object obj = ServiceStack.poll();
+				assert service == obj;
+			}
 		}
-
-		return re;
 	}
 
 	static void throwThrowable(Throwable throwable) {

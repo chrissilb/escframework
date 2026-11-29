@@ -44,15 +44,27 @@ public class NodeManager {
 	}
 	
 	/**
-	 * Loads the node configuration via {@link NodeParser#parse()}, registers
-	 * remote registries, and creates managers for all configured components.
+	 * Loads the default {@code node.xml} configuration via {@link NodeParser#parse()},
+	 * registers remote registries, and creates managers for all configured components.
 	 *
 	 * @throws JDOMException if parsing the node XML configuration fails
 	 * @throws IOException   if reading the node configuration file fails
 	 */
 	public void loadConfig() throws JDOMException, IOException {
+		loadConfig("node.xml");
+	}
+
+	/**
+	 * Loads the specified node configuration file via {@link NodeParser#parse(String)},
+	 * registers remote registries, and creates managers for all configured components.
+	 *
+	 * @param fileName the path to the XML node configuration file
+	 * @throws JDOMException if parsing the node XML configuration fails
+	 * @throws IOException   if reading the node configuration file fails
+	 */
+	public void loadConfig(String fileName) throws JDOMException, IOException {
 		
-	   	Node node = NodeParser.parse();
+	   	Node node = NodeParser.parse(fileName);
 	   	
 	   	this.node = node;
 	   	
@@ -64,6 +76,14 @@ public class NodeManager {
     	for (Component c : node.getComponents()) {
     		add(c);
     	}
+	}
+
+	/**
+	 * Resets the loaded node model and clears registered component managers.
+	 */
+	public synchronized void reset() {
+		this.node = null;
+		this.componentManagers.clear();
 	}
 	
 	/**

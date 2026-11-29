@@ -170,7 +170,7 @@ public class NodeParser {
 	}
 	
 	private static Object getAttributeObject(Element element, String name) {
-		String strValue = element.getAttributeValue("value");
+		String strValue = element.getAttributeValue(name);
 		
 		try {
 			int intValue = Integer.valueOf(strValue);

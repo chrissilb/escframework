@@ -113,12 +113,17 @@ public class TimerAction<E extends Event> extends AbstractAction {
 	}
 
 	public boolean equals(Object obj) {
-		TimerAction<?> cmp = (TimerAction<?>) obj;
+		if (this == obj) {
+			return true;
+		}
+		if (!(obj instanceof TimerAction<?> cmp)) {
+			return false;
+		}
 		return event == cmp.event;
 	}
 
 	public int hashCode() {
-		throw new UnsupportedOperationException();
+		return System.identityHashCode(event);
 	}
 
 	public String toString() {

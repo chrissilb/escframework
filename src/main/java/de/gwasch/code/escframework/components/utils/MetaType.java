@@ -545,7 +545,12 @@ public class MetaType implements GapComparable<MetaType> {
 //	}
 
 	public boolean equals(Object obj) {
-		MetaType cmp = (MetaType) obj;
+		if (this == obj) {
+			return true;
+		}
+		if (!(obj instanceof MetaType cmp)) {
+			return false;
+		}
 		return getInterfaceType().equals(cmp.getInterfaceType());
 	}
 

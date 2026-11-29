@@ -44,18 +44,19 @@ public class ManagedThread<E extends Event> extends Processor<E> {
 		public void finish(E event, boolean success) {
 
 			lock.lock();
+			try {
+				assert Thread.currentThread() == thread;
+				assert event == currentEvent;
+				Logger.log("finish", ManagedThread.this, event);
 
-			assert Thread.currentThread() == thread;
-			assert event == currentEvent;
-			Logger.log("finish", ManagedThread.this, event);
-
-			currentEvent = null;
-			// todo, ManagedThread sollte selbst erkennen, in welchen Thread zurückgeschickt
-			// werden muss
-			// das müsste aber immer derselbe sein
-			callback(event, success, callbackPushAction.clone());
-
-			lock.unlock();
+				currentEvent = null;
+				// todo, ManagedThread sollte selbst erkennen, in welchen Thread zurückgeschickt
+				// werden muss
+				// das müsste aber immer derselbe sein
+				callback(event, success, callbackPushAction.clone());
+			} finally {
+				lock.unlock();
+			}
 		}
 	}
 
@@ -64,34 +65,35 @@ public class ManagedThread<E extends Event> extends Processor<E> {
 		public void run() {
 
 			lock.lock();
-			forwardActivate(activateEvent, new ActivateCallbackHandler());
+			try {
+				forwardActivate(activateEvent, new ActivateCallbackHandler());
 
-			while (true) {
+				while (true) {
 
-				if (currentEvent == null) {
-					try {
-						condition.await();
-					} catch (InterruptedException e) {
-						throw new RuntimeException(e);
+					while (currentEvent == null && isActive) {
+						try {
+							condition.await();
+						} catch (InterruptedException e) {
+							Thread.currentThread().interrupt();
+							throw new RuntimeException(e);
+						}
+					}
+
+					if (isActive && currentEvent != null) {
+						Logger.log("run", ManagedThread.this, currentEvent);
+						forward(currentEvent, callbackHandler);
+					}
+
+					if (!isActive) {
+						assert deactivateCallbackHandler.finishCalled; // todo, kann bei ungünstigem Threadwechsel false
+																		// sein. Hier muss auf finishCalled gewartet werden
+						callback(deactivateEvent, true, callbackPushAction.clone());
+						break;
 					}
 				}
-
-				if (isActive) {
-					assert currentEvent != null;
-					Logger.log("run", ManagedThread.this, currentEvent);
-					forward(currentEvent, callbackHandler);
-
-				}
-
-				if (!isActive) {
-					assert deactivateCallbackHandler.finishCalled; // todo, kann bei ungünstigem Threadwechsel false
-																	// sein. Hier muss auf finishCalled gewartet werden
-					callback(deactivateEvent, true, callbackPushAction.clone());
-					break;
-				}
+			} finally {
+				lock.unlock();
 			}
-
-			lock.unlock();
 		}
 	}
 
@@ -100,20 +102,21 @@ public class ManagedThread<E extends Event> extends Processor<E> {
 		public void process(E event) {
 
 			lock.lock();
+			try {
+//				assert SwingUtilities.isEventDispatchThread();
+				assert currentEvent == null;
+//				Logger.log("process", ManagedThread.this, event);
 
-//			assert SwingUtilities.isEventDispatchThread();
-			assert currentEvent == null;
-//			Logger.log("process", ManagedThread.this, event);
+				if (event instanceof TimerAction<?>) {
+					TimerAction<?> ta = (TimerAction<?>) event;
+					ta.setCondition(condition);
+				}
 
-			if (event instanceof TimerAction<?>) {
-				TimerAction<?> ta = (TimerAction<?>) event;
-				ta.setCondition(condition);
+				currentEvent = event;
+				condition.signal();
+			} finally {
+				lock.unlock();
 			}
-
-			currentEvent = event;
-			condition.signal();
-
-			lock.unlock();
 		}
 	}
 
@@ -146,13 +149,16 @@ public class ManagedThread<E extends Event> extends Processor<E> {
 		public void process(DeactivateEvent event) {
 
 			deactivateEvent = event;
-			isActive = false;
 			deactivateCallbackHandler.finishCalled = false;
 			forwardDeactivate(event, deactivateCallbackHandler);
 
 			lock.lock();
-			condition.signal();
-			lock.unlock();
+			try {
+				isActive = false;
+				condition.signal();
+			} finally {
+				lock.unlock();
+			}
 		}
 	}
 
@@ -172,11 +178,13 @@ public class ManagedThread<E extends Event> extends Processor<E> {
 			forwardSuspend(event);
 
 			lock.lock();
-
-			if (currentEvent != null) {
-				condition.signal();
+			try {
+				if (currentEvent != null) {
+					condition.signal();
+				}
+			} finally {
+				lock.unlock();
 			}
-			lock.unlock();
 		}
 	}
 
@@ -187,11 +195,13 @@ public class ManagedThread<E extends Event> extends Processor<E> {
 			forwardCancel(event);
 
 			lock.lock();
-
-			if (currentEvent != null) {
-				condition.signal();
+			try {
+				if (currentEvent != null) {
+					condition.signal();
+				}
+			} finally {
+				lock.unlock();
 			}
-			lock.unlock();
 		}
 	}
 

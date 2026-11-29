@@ -238,15 +238,15 @@ public class PatternMatcher {
 			rule.getPatternEventControl("deactivate").getRuleEventListener().onEvent();
 		}
 
-		if (rules.size() == 0) {
-			dispatcher.unregister(Event.class, eventHandler);
-		}
-
 		for (EventControl ce : rule.getEventControls()) {
 			getEventControlType(ce.getTypeName()).removeEventControl(ce);
 		}
 
 		rules.remove(rule);
+
+		if (rules.isEmpty()) {
+			dispatcher.unregister(Event.class, eventHandler);
+		}
 	}
 
 //	public void clearRules() {
