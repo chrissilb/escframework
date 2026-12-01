@@ -30,6 +30,6 @@ public class SubtractState<T extends Number> extends AbstractBinaryState<T> {
 	}
 
 	protected void updateValue(T paramValue1, T paramValue2) {
-		setStateValue(TypeUtil.substract(getStateType(), paramValue1, paramValue2));
+		setStateValue(TypeUtil.subtract(getStateType(), paramValue1, paramValue2));
 	}
 }

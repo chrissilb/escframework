@@ -111,7 +111,7 @@ public class TypeUtil {
 	}
 
 	/**
-	 * Substracts two numbers of a given type. It supports Integer, Double, Long and Float.
+	 * Subtracts two numbers of a given type. It supports Integer, Double, Long and Float.
 	 * 
 	 * @param <T>    the type of the numbers
 	 * @param cls    the class of the type
@@ -120,7 +120,7 @@ public class TypeUtil {
 	 * @return the difference of both values
 	 */
 	@SuppressWarnings("unchecked")
-	public static <T extends Number> T substract(Class<T> cls, T value1, T value2) {
+	public static <T extends Number> T subtract(Class<T> cls, T value1, T value2) {
 
 		T result;
 

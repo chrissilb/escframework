@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out escframework
+        uses: actions/checkout@v4
+
+      - name: Check out parent POM
+        uses: actions/checkout@v4
+        with:
+          repository: chrissilb/parent
+          path: parent-repo
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Install parent POM
+        run: mvn -B -f parent-repo/pom.xml install -N -q
+
+      - name: Run tests
+        run: mvn -B test
+
+      - name: Build Javadoc
+        run: mvn -B javadoc:javadoc

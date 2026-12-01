@@ -43,7 +43,7 @@ public class AvgAggregation<T extends Number & Comparable<T>> implements Aggrega
 	 */
 	public void removeChildValue(T childValue) {
 
-		sum = TypeUtil.substract(type, sum, childValue);
+		sum = TypeUtil.subtract(type, sum, childValue);
 		count--;
 
 	}

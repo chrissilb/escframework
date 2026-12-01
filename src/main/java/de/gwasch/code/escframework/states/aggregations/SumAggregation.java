@@ -39,7 +39,7 @@ public class SumAggregation<T extends Number & Comparable<T>> implements Aggrega
 	 * @param childValue the child value
 	 */
 	public void removeChildValue(T childValue) {
-		sum = TypeUtil.substract(type, sum, childValue);
+		sum = TypeUtil.subtract(type, sum, childValue);
 	}
 
 	/**
